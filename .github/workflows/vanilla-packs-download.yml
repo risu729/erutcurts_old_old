@@ -38,10 +38,12 @@ jobs:
             local=`cat "$DIR/.packname"`
             if [ "$local" = "${{ steps.download.outputs.filename }}" ]; then
               echo "::set-output name=update::true"
+              echo true
               exit
             fi
           fi
           echo "::set-output name=update::false"
+          echo false
         # if: github.event_name != 'workflow_dispatch'
 
       - name: Unzip
