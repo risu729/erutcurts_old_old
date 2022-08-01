@@ -13,8 +13,8 @@ jobs:
   download:
     runs-on: ubuntu-latest
     strategy:
+      max-parallel: 1
       matrix:
-        max-parallel: 1
         type: [behavior, resource]
     env:
       URL: "https://aka.ms/${{ matrix.type }}packtemplate"
