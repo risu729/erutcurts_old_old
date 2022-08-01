@@ -38,5 +38,4 @@ jobs:
         uses: axel-op/googlejavaformat-action@v3
         with:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
-        if: |
-          steps.setup.outcome != 'skipped'
+        if: steps.setup.outcome != 'skipped'
