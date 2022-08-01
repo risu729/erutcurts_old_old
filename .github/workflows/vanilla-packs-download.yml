@@ -36,15 +36,13 @@ jobs:
         run: |
           if [ -e "$DIR/.packname" ]; then
             local=`cat "$DIR/.packname"`
-            if [ "$local" = "${{ steps.download.outputs.filename }}" ]; then
-              echo "::set-output name=update::true"
-              echo true
-              exit
-            fi
           fi
-          echo "::set-output name=update::false"
-          echo false
-        # if: github.event_name != 'workflow_dispatch'
+          if [ "$local" = "${{ steps.download.outputs.filename }}" ]; then
+            echo "::set-output name=update::false"
+          else
+            echo "::set-output name=update::true"
+          fi
+        if: github.event_name != 'workflow_dispatch'
 
       - name: Unzip
         id: unzip
@@ -61,8 +59,7 @@ jobs:
         run: |
           git add -N .
           git diff --exit-code
-        if: |
-          steps.unzip.outcome != 'skipped'
+        if: steps.unzip.outcome != 'skipped'
         continue-on-error: true
 
       - name: Push
@@ -72,5 +69,4 @@ jobs:
           git add .
           git commit -m "Update ${{ steps.download.outputs.filename }}"
           git push origin main
-        if: |
-          steps.diff.outcome == 'failure'
+        if: steps.diff.outcome == 'failure'
