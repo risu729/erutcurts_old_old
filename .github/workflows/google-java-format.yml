@@ -39,4 +39,4 @@ jobs:
         with:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
         if: |
-          steps.sestup.outcome != 'skipped'
+          steps.setup.outcome != 'skipped'
