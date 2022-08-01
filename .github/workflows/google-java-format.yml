@@ -24,19 +24,19 @@ jobs:
         if: github.event_name != 'workflow_dispatch'
    
       - name: Setup Java JDK
+        id: setup
         uses: actions/setup-java@v3
         with:
           java-version: 17
           distribution: zulu
           cache: maven
         if: |
-          steps.filter.outputs.java == 'true' ||
-          github.event_name == 'workflow_dispatch'
+          steps.filter.outcome == 'skipped' ||
+          steps.filter.outputs.java == 'true'
   
       - name: Google Java Format
         uses: axel-op/googlejavaformat-action@v3
         with:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
         if: |
-          steps.filter.outputs.java == 'true' ||
-          github.event_name == 'workflow_dispatch'
+          steps.sestup.outcome != 'skipped'
