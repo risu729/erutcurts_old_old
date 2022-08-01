@@ -9,15 +9,29 @@
   <artifactId>erutcurts</artifactId>
   <version>0.7.6</version>
 
-  <name>${project.artifactId}</name>
-  <url>https://github.com/risu729/${project.artifactId}</url>
+  <name>Erutcurts</name>
+  <description>A Discord bot supports Minecraft Bedrock structures.</description>
+  <url>https://github.com/risu729/erutcurts</url>
 
-  <properties>
-    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <javaVersion>17</javaVersion>
-    <maven.compiler.source>17</maven.compiler.source>
-    <maven.compiler.target>17</maven.compiler.target>
-  </properties>
+  <scm>
+    <url>https://github.com/risu729/erutcurts/</url>
+    <connection>scm:git:https://github.com/risu729/erutcurts</connection>
+    <developerConnection>scm:git:git@github.com:risu729/erutcurts</developerConnection>
+    <tag>HEAD</tag>
+  </scm>
+
+  <issueManagement>
+    <system>GitHub Issues</system>
+    <url>https://github.com/risu729/erutcurts/issues</url>
+  </issueManagement>
+
+  <developers>
+    <developer>
+      <id>risu729</id>
+      <name>Risu</name>
+      <email>risu.minecraft@gmail.com</email>
+    </developer>
+  </developers>
 
   <licenses>
     <license>
@@ -25,6 +39,13 @@
       <url>https://opensource.org/licenses/MIT</url>
     </license>
   </licenses>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <javaVersion>17</javaVersion>
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.target>17</maven.compiler.target>
+  </properties>
 
   <dependencies>
     <dependency>
@@ -45,7 +66,7 @@
     <dependency>
       <groupId>net.dv8tion</groupId>
       <artifactId>JDA</artifactId>
-      <version>5.0.0-alpha.17</version>
+      <version>5.0.0-alpha.15</version>
     </dependency>
     <dependency>
       <groupId>net.lingala.zip4j</groupId>
@@ -64,25 +85,25 @@
       </plugin>
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
-          <artifactId>appassembler-maven-plugin</artifactId>
-          <version>2.1.0</version>
-          <configuration>
-            <assembleDirectory>target</assembleDirectory>
-            <programs>
-                <program>
-                    <mainClass>io.github.risu729.erutcurts.Erutcurts</mainClass>
-                    <name>erutcurts</name>
-                </program>
-            </programs>
-          </configuration>
-          <executions>
-              <execution>
-                  <phase>package</phase>
-                  <goals>
-                      <goal>assemble</goal>
-                  </goals>
-              </execution>
-          </executions>
+        <artifactId>appassembler-maven-plugin</artifactId>
+        <version>2.1.0</version>
+        <configuration>
+          <assembleDirectory>target</assembleDirectory>
+          <programs>
+            <program>
+              <mainClass>io.github.risu729.erutcurts.Erutcurts</mainClass>
+              <name>erutcurts</name>
+            </program>
+          </programs>
+        </configuration>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals>
+              <goal>assemble</goal>
+            </goals>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>
