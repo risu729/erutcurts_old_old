@@ -1,0 +1,71 @@
+---
+name: Vanilla Packs Download
+
+on:
+  schedule:
+    - cron: '00 22 * * THU'
+  workflow_dispatch:
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        type: [behavior, resource]
+    env:
+      URL: "https://aka.ms/${{ matrix.type }}packtemplate"
+      DIR: "src/main/resources/vanilla_packs/${{ matrix.type }}"
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Download Pack
+        id: download
+        run: |
+          filepath=`wget -nv --content-disposition -P ./temp $URL 2>&1 | cut -d \" -f 2`
+          echo "::set-output name=filepath::$filepath"
+          filename=`basename $filepath`
+          echo "::set-output name=filename::$filename"
+
+      - name: Update Filter
+        id: update
+        run: |
+          if [ -e "$DIR/.packname" ]; then
+            local=`cat "$DIR/.packname"`
+          fi
+          if [ "$local" = "${{ steps.download.outputs.filename }}" ]; then
+            echo "::set-output name=update::true"
+          else
+            echo "::set-output name=update::false"
+          fi
+        # if: github.event_name != 'workflow_dispatch'
+
+      - name: Unzip
+        id: unzip
+        run: |
+          rm -rf $DIR
+          unzip ${{ steps.download.outputs.filepath }} -d $DIR
+          echo ${{ steps.download.outputs.filename }} > "$DIR/.packname"
+        if: |
+          steps.update.outcome == 'skipped' ||
+          steps.update.outputs.update == 'true'
+
+      - name: Diff Filter
+        id: diff
+        run: |
+          git add -N .
+          git diff --exit-code
+        if: |
+          steps.unzip.outcome != 'skipped'
+        continue-on-error: true
+
+      - name: Push
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add .
+          git commit -m "Update ${{ steps.download.outputs.filename }}"
+          git push origin main
+        if: |
+          steps.diff.outcome == 'failure'
