@@ -5,6 +5,7 @@
 # For more information, see:
 # https://github.com/github/super-linter
 
+---
 name: Super Linter
 
 on:
@@ -13,8 +14,9 @@ on:
   workflow_dispatch:
 
 jobs:
-  run-lint:
+  lint-slim:
     runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_dispatch'
 
     steps:
       - name: Checkout
@@ -24,16 +26,27 @@ jobs:
           fetch-depth: 0
 
       - name: Super Linter Slim
-        if: github.event_name != 'workflow_dispatch'
         uses: github/super-linter/slim@v4
         env:
           VALIDATE_ALL_CODEBASE: false
+          FILTER_REGEX_EXCLUDE: src/main/resources/vanilla_packs/.*
           DEFAULT_BRANCH: main
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  lint-standard:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+        with:
+          # Full git history is needed to get a proper list of changed files within `super-linter`
+          fetch-depth: 0
+
       - name: Super Linter Standard
-        if: github.event_name == 'workflow_dispatch'
         uses: github/super-linter@v4
         env:
+          FILTER_REGEX_EXCLUDE: src/main/resources/vanilla_packs/.*
           DEFAULT_BRANCH: main
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
