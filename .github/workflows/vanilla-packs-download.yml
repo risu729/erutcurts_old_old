@@ -27,9 +27,9 @@ jobs:
       - name: Download Pack
         id: download
         run: |
-          filepath=`wget -nv --content-disposition -P ./temp $URL 2>&1 | cut -d \" -f 2`
+          filepath=$(wget -nv --content-disposition -P ./temp $URL 2>&1 | cut -d \" -f 2)
           echo "::set-output name=filepath::$filepath"
-          filename=`basename $filepath`
+          filename=$(basename $filepath)
           echo "::set-output name=filename::$filename"
 
       - name: Update Filter
