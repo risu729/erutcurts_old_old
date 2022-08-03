@@ -1,7 +1,7 @@
 package io.github.risu729.erutcurts.util;
 
-import java.util.stream.Collectors;
 import java.util.random.RandomGenerator;
+import java.util.stream.Collectors;
 
 public final class RandomStringUtil {
 
@@ -21,7 +21,11 @@ public final class RandomStringUtil {
   }
 
   public String getRandomAlnum(int length) {
-    return random.ints(length, 0, 35).map(i -> i < 10 ? i + '0' : i - 10 + 'a').mapToObj(Character::toString).collect(Collectors.joining());
+    return random
+        .ints(length, 0, 35)
+        .map(i -> i < 10 ? i + '0' : i - 10 + 'a')
+        .mapToObj(Character::toString)
+        .collect(Collectors.joining());
   }
 
   private RandomStringUtil() {

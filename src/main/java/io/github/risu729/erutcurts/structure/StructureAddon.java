@@ -9,6 +9,7 @@ package io.github.risu729.erutcurts.structure;
 
 import io.github.risu729.erutcurts.Erutcurts;
 import io.github.risu729.erutcurts.util.FileUtil;
+import io.github.risu729.erutcurts.util.RandomStringUtil;
 import io.github.risu729.mcbe.manifest4j.Header;
 import io.github.risu729.mcbe.manifest4j.Manifest;
 import io.github.risu729.mcbe.manifest4j.Metadata;
@@ -20,12 +21,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Objects;
-import java.util.Random;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import io.github.risu729.erutcurts.util.RandomStringUtil;
 
 public final class StructureAddon implements AutoCloseable {
 
