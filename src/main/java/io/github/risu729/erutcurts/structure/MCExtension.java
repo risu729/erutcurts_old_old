@@ -20,7 +20,7 @@ public enum MCExtension {
 
   private final String value;
 
-  private MCExtension(String value) {
+  MCExtension(String value) {
     this.value = value;
   }
 

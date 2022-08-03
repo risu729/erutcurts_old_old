@@ -25,6 +25,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import io.github.risu729.erutcurts.util.RandomStringUtil;
 
 public final class StructureAddon implements AutoCloseable {
 
@@ -96,7 +97,7 @@ public final class StructureAddon implements AutoCloseable {
     return tempDir;
   }
 
-  public static class Builder {
+  public static final class Builder {
 
     private static final Set<String> PACK_ICON_EXTENSIONS = Set.of("png");
 
@@ -222,9 +223,7 @@ public final class StructureAddon implements AutoCloseable {
     if (DIRECTORY_NAME_REGEX.matcher(packNameTemp).matches()) {
       this.packName = packNameTemp;
     } else {
-      String random =
-          new Random().ints(6, 0, 9).mapToObj(String::valueOf).collect(Collectors.joining());
-      this.packName = "Erutcurts" + random;
+      this.packName = "Erutcurts" + RandomStringUtil.getRandomNum();
     }
 
     if (builder.manifest != null) {

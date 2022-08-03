@@ -39,11 +39,11 @@ public enum CustomizedButton {
   private final String idOrURL;
   private final String label;
 
-  private CustomizedButton(ButtonStyle style, String label) {
+  CustomizedButton(ButtonStyle style, String label) {
     this(style, null, label);
   }
 
-  private CustomizedButton(ButtonStyle style, String idOrURL, String label) {
+  CustomizedButton(ButtonStyle style, String idOrURL, String label) {
     this.style = style;
     this.idOrURL = Objects.requireNonNullElseGet(idOrURL, this::toString);
     this.label = label;

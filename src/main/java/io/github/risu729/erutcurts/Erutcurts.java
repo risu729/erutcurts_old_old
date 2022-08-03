@@ -57,4 +57,8 @@ public final class Erutcurts {
       throw new UncheckedIOException(e);
     }
   }
+
+  private Erutcurts() {
+    throw new AssertionError();
+  }
 }
