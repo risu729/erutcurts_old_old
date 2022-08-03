@@ -3,7 +3,7 @@ name: Vanilla Packs Download
 
 on:
   schedule:
-    - cron: '00 22 * * THU'
+    - cron: '00 19 * * WED'
   workflow_dispatch:
   push:
     paths:
