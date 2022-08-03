@@ -11,6 +11,7 @@ import com.github.steveice10.opennbt.NBTIO;
 import com.github.steveice10.opennbt.tag.builtin.CompoundTag;
 import com.github.steveice10.opennbt.tag.builtin.IntTag;
 import com.github.steveice10.opennbt.tag.builtin.ListTag;
+import com.github.steveice10.opennbt.tag.builtin.StringTag;
 import io.github.risu729.erutcurts.command.*;
 import io.github.risu729.erutcurts.util.*;
 import java.io.IOException;
@@ -19,6 +20,8 @@ import java.nio.file.Path;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import net.dv8tion.jda.api.entities.Message;
+import java.util.List;
+import java.util.Map;
 
 final class NBTTest {
 
@@ -26,19 +29,25 @@ final class NBTTest {
     Path cacheDir = FileUtil.createTempDir();
     try {
       // Path file = cacheDir.resolve(Path.of("NBT.txt"));
-      UtilCommands.replyDebugInfo(
-          message,
-          NBTIO
-              .readFile(nbt.toFile(), false, true)
-              .<CompoundTag>get("structure")
-              .<ListTag>get("block_indices")
-              .<ListTag>get(0)
-              .getValue()
-              .stream()
-              .map(t -> (IntTag) t)
-              .map(IntTag::getValue)
-              .filter(i -> i != 0)
-              .collect(Collectors.groupingBy(UnaryOperator.identity(), Collectors.counting())));
+      CompoundTag structure = NBTIO.readFile(nbt.toFile(), false, true).<CompoundTag>get("structure");
+      List<String> blockName = structure.<CompoundTag>get("palette")
+        .<CompoundTag>get("default")
+        .<ListTag>get("block_palette")
+        .getValue()
+        .stream()
+        .map(t -> (CompoundTag) t)
+        .map(t -> t.<StringTag>get("name"))
+        .map(StringTag::getValue)
+        .toList();
+      Map<String, Long> blockCount = structure.<ListTag>get("block_indices")
+        .<ListTag>get(0)
+        .getValue()
+        .stream()
+        .map(t -> (IntTag) t)
+        .map(IntTag::getValue)
+        .filter(i -> i != 0)
+        .collect(Collectors.groupingBy(blockName::get, Collectors.counting()));
+      UtilCommands.replyDebugInfo(message, blockCount);
       // SNBTIO.writeFile(, file.toFile(), true);
       // AttachmentUtil.replySingleFile(message, file,
       // ActionRow.of(CustomizedButton.DELETE.toButton()));

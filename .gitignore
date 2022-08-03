@@ -6,6 +6,7 @@ target/
 .classpath
 .project
 .breakpoints
+lib/
 
 # Compiled class file
 *.class
