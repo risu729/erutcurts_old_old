@@ -127,7 +127,7 @@ public final class AttachmentUtil {
       }
     }
 
-    String id = RandomStringUtil.getRandomNum();
+    String id = RandomIDUtil.getRandomNum();
     int messageAmount = separationIndex.size();
     List<Message> sentMessages = new ArrayList<>();
     for (int i = 0; i < messageAmount; i++) {
@@ -170,7 +170,7 @@ public final class AttachmentUtil {
     }
     return Stream.iterate(
             message,
-            m -> m != null && m.getAuthor().getIdLong() == selfUserID && getUUID(m).equals(id),
+            m -> m != null && m.getAuthor().getIdLong() == selfUserID && getID(m).equals(id),
             m -> m.getMessageReference().resolve().complete())
         .toList();
   }
