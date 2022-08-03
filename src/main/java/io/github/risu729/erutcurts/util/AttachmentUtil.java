@@ -19,14 +19,12 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.concurrent.ExecutionException;
+import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import java.util.regex.Pattern;
-import java.util.regex.Matcher;
-import java.util.regex.MatchResult;
-import ch.qos.logback.core.joran.action.IADataForComplexProperty;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageEmbed;
@@ -140,10 +138,7 @@ public final class AttachmentUtil {
       MessageAction messageAction =
           (sentMessages.isEmpty() ? message : sentMessages.get(sentMessages.size() - 1))
               .replyEmbeds(
-                  new EmbedBuilder(COUNT_EMBED_BUILDER)
-                      .setTitle(count)
-                      .setFooter(id)
-                      .build())
+                  new EmbedBuilder(COUNT_EMBED_BUILDER).setTitle(count).setFooter(id).build())
               .mentionRepliedUser(false);
       if (messageAmount == 1) {
         messageAction.setEmbeds(Collections.emptyList());
