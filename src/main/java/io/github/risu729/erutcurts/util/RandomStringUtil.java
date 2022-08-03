@@ -6,22 +6,22 @@ import java.util.stream.Collectors;
 public final class RandomStringUtil {
 
   private static final int DEFAULT_LENGTH = 6;
-  private static final RandomGenerator random = RandomGenerator.getDefault();
+  private static final RandomGenerator RANDOM = RandomGenerator.getDefault();
 
-  public String getRandomNum() {
+  public static String getRandomNum() {
     return getRandomNum(DEFAULT_LENGTH);
   }
 
-  public String getRandomNum(int length) {
-    return random.ints(length, 0, 9).mapToObj(String::valueOf).collect(Collectors.joining());
+  public static String getRandomNum(int length) {
+    return RANDOM.ints(length, 0, 9).mapToObj(String::valueOf).collect(Collectors.joining());
   }
 
-  public String getRandomAlnum() {
+  public static String getRandomAlnum() {
     return getRandomAlnum(DEFAULT_LENGTH);
   }
 
-  public String getRandomAlnum(int length) {
-    return random
+  public static String getRandomAlnum(int length) {
+    return RANDOM
         .ints(length, 0, 35)
         .map(i -> i < 10 ? i + '0' : i - 10 + 'a')
         .mapToObj(Character::toString)
