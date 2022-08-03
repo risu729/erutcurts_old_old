@@ -1,8 +1,8 @@
 package io.github.risu729.erutcurts.util;
 
 import java.util.random.RandomGenerator;
-import java.util.stream.Collectors;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 public final class RandomIDUtil {
 
