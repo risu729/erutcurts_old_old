@@ -23,6 +23,10 @@ import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
+import java.util.regex.MatchResult;
+import ch.qos.logback.core.joran.action.IADataForComplexProperty;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageEmbed;
@@ -123,7 +127,7 @@ public final class AttachmentUtil {
       }
     }
 
-    var uuid = UUID.randomUUID();
+    String id = RandomStringUtil.getRandomNum();
     int messageAmount = separationIndex.size();
     List<Message> sentMessages = new ArrayList<>();
     for (int i = 0; i < messageAmount; i++) {
@@ -138,7 +142,7 @@ public final class AttachmentUtil {
               .replyEmbeds(
                   new EmbedBuilder(COUNT_EMBED_BUILDER)
                       .setTitle(count)
-                      .setFooter(uuid.toString())
+                      .setFooter(id)
                       .build())
               .mentionRepliedUser(false);
       if (messageAmount == 1) {
@@ -160,38 +164,33 @@ public final class AttachmentUtil {
     if (message.getAuthor().getIdLong() != selfUserID) {
       throw new IllegalArgumentException("message is not by this bot:" + message);
     }
-    Optional<UUID> uuid = getUUID(message);
-    if (uuid.isEmpty()) {
+    Optional<String> id = getID(message);
+    if (id.isEmpty()) {
       return List.of(message);
     }
     return Stream.iterate(
             message,
-            m -> m != null && m.getAuthor().getIdLong() == selfUserID && getUUID(m).equals(uuid),
+            m -> m != null && m.getAuthor().getIdLong() == selfUserID && getUUID(m).equals(id),
             m -> m.getMessageReference().resolve().complete())
         .toList();
   }
 
-  private static Optional<UUID> getUUID(Message message) {
-    List<UUID> uuid =
+  private static Optional<String> getID(Message message) {
+    Pattern idPattern = RandomIDUtil.getNumPattern();
+    List<String> id =
         message.getEmbeds().stream()
             .map(MessageEmbed::getFooter)
             .filter(Objects::nonNull)
             .map(MessageEmbed.Footer::getText)
             .filter(Objects::nonNull)
-            .map(
-                s -> {
-                  try {
-                    return UUID.fromString(s);
-                  } catch (IllegalArgumentException e) {
-                    return null;
-                  }
-                })
-            .filter(Objects::nonNull)
+            .map(idPattern::matcher)
+            .flatMap(Matcher::results)
+            .map(MatchResult::group)
             .toList();
-    return switch (uuid.size()) {
+    return switch (id.size()) {
       case 0 -> Optional.empty();
-      case 1 -> Optional.of(uuid.get(0));
-      default -> throw new IllegalStateException("message contains several UUIDs: " + uuid);
+      case 1 -> Optional.of(id.get(0));
+      default -> throw new IllegalStateException("message contains several IDs: " + id);
     };
   }
 

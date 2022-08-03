@@ -2,10 +2,12 @@ package io.github.risu729.erutcurts.util;
 
 import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
+import java.util.regex.Pattern;
 
-public final class RandomStringUtil {
+public final class RandomIDUtil {
 
   private static final int DEFAULT_LENGTH = 6;
+  private static final String REGEX = "(?<![%1$s])[%1$s]{%2$d}(?![%1$s])";
   private static final RandomGenerator RANDOM = RandomGenerator.getDefault();
 
   public static String getRandomNum() {
@@ -28,7 +30,23 @@ public final class RandomStringUtil {
         .collect(Collectors.joining());
   }
 
-  private RandomStringUtil() {
+  public static Pattern getNumPattern() {
+    return getNumPattern(DEFAULT_LENGTH);
+  }
+
+  public static Pattern getNumPattern(int length) {
+    return Pattern.compile(String.format(REGEX, "0-9", length));
+  }
+
+  public static Pattern getAlnumPattern() {
+    return getAlnumPattern(DEFAULT_LENGTH);
+  }
+
+  public static Pattern getAlnumPattern(int length) {
+    return Pattern.compile(String.format(REGEX, "0-9a-z", length));
+  }
+
+  private RandomIDUtil() {
     throw new AssertionError();
   }
 }

@@ -9,7 +9,7 @@ package io.github.risu729.erutcurts.structure;
 
 import io.github.risu729.erutcurts.Erutcurts;
 import io.github.risu729.erutcurts.util.FileUtil;
-import io.github.risu729.erutcurts.util.RandomStringUtil;
+import io.github.risu729.erutcurts.util.RandomIDUtil;
 import io.github.risu729.mcbe.manifest4j.Header;
 import io.github.risu729.mcbe.manifest4j.Manifest;
 import io.github.risu729.mcbe.manifest4j.Metadata;
@@ -221,7 +221,7 @@ public final class StructureAddon implements AutoCloseable {
     if (DIRECTORY_NAME_REGEX.matcher(packNameTemp).matches()) {
       this.packName = packNameTemp;
     } else {
-      this.packName = "Erutcurts" + RandomStringUtil.getRandomNum();
+      this.packName = "Erutcurts" + RandomIDUtil.getRandomNum();
     }
 
     if (builder.manifest != null) {
