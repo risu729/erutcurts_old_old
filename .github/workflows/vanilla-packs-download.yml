@@ -9,6 +9,14 @@ on:
     paths:
       - .github/workflows/vanilla-packs-download.yml
 
+concurrency:
+  group: vanilla-packs-download
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
   download:
     runs-on: ubuntu-latest
