@@ -3,8 +3,20 @@ name: Google Java Format
 
 on:
   push:
+    paths:
+      - '**.java'
   pull_request:
+    paths:
+      - '**.java'
   workflow_dispatch:
+
+concurrency:
+  group: google-java-format
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   format:
@@ -13,15 +25,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v3
-        
-      - name: Paths Changes Filter
-        uses: dorny/paths-filter@v2
-        with:
-          filters: |
-            java:
-              - '**/*.java'
-        id: filter
-        if: github.event_name != 'workflow_dispatch'
    
       - name: Setup Java JDK
         id: setup
@@ -30,12 +33,8 @@ jobs:
           java-version: 17
           distribution: zulu
           cache: maven
-        if: |
-          steps.filter.outcome == 'skipped' ||
-          steps.filter.outputs.java == 'true'
   
       - name: Google Java Format
         uses: axel-op/googlejavaformat-action@v3
         with:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
-        if: steps.setup.outcome != 'skipped'
