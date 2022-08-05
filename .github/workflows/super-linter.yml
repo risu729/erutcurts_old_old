@@ -8,10 +8,7 @@
 ---
 name: Super Linter
 
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
+on: [push, pull_request, workflow_dispatch]
 
 jobs:
   lint-slim:
@@ -47,6 +44,6 @@ jobs:
       - name: Super Linter Standard
         uses: github/super-linter@v4
         env:
-          FILTER_REGEX_EXCLUDE: src/main/resources/vanilla_packs/.*|src/test/.*|LICENSE|CODE_OF_CONDUCT\.md
+          FILTER_REGEX_EXCLUDE: 'src/main/resources/vanilla_packs/.*|src/test/.*|LICENSE|CODE_OF_CONDUCT\.md'
           DEFAULT_BRANCH: main
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
