@@ -173,7 +173,7 @@ public final class Attachments {
   public static List<Message> getSeparatedMessages(Message message) {
     long selfUserID = message.getJDA().getSelfUser().getIdLong();
     if (message.getAuthor().getIdLong() != selfUserID) {
-      throw new IllegalArgumentException("message is not by this bot:" + message);
+      return List.of(message);
     }
     Optional<String> id = getID(message);
     if (id.isEmpty()) {

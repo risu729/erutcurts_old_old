@@ -17,7 +17,7 @@ import net.dv8tion.jda.api.entities.MessageChannel;
 
 final class PackageModeChannel {
 
-  public static enum ScheduleType {
+  public enum ScheduleType {
     LONG_STANDBY_ALERT,
     PACKAGE_MODE_TERMINATION;
   }

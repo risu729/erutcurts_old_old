@@ -24,7 +24,7 @@ public final class RandomIDUtil {
 
   public static String getRandomAlnum(int length) {
     return RANDOM
-        .ints(length, 0, 35)
+        .ints(length, 0, 9 + 26)
         .map(i -> i < 10 ? i + '0' : i - 10 + 'a')
         .mapToObj(Character::toString)
         .collect(Collectors.joining());
