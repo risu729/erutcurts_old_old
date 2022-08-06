@@ -7,8 +7,9 @@
 
 package io.github.risu729.erutcurts.command;
 
-import io.github.risu729.erutcurts.structure.addon.StructureAddon;
 import io.github.risu729.erutcurts.Attachments;
+import io.github.risu729.erutcurts.TemplateButton;
+import io.github.risu729.erutcurts.structure.addon.StructureAddon;
 import io.github.risu729.erutcurts.util.FileUtil;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -19,12 +20,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
-import io.github.risu729.erutcurts.TemplateButton;
 
 public final class BehaviorCommands {
 
   private static final ActionRow MULTI_ACTION_ROW =
-      ActionRow.of(TemplateButton.SINGLE, TemplateButton.INDEX, TemplateButton.DELETE, TemplateButton.HELP);
+      ActionRow.of(
+          TemplateButton.SINGLE, TemplateButton.INDEX, TemplateButton.DELETE, TemplateButton.HELP);
   private static final ActionRow SINGLE_ACTION_ROW =
       ActionRow.of(TemplateButton.INDEX, TemplateButton.DELETE, TemplateButton.HELP);
 

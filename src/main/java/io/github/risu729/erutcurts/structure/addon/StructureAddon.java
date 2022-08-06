@@ -7,8 +7,8 @@
 
 package io.github.risu729.erutcurts.structure.addon;
 
-import io.github.risu729.erutcurts.structure.MCExtension;
 import io.github.risu729.erutcurts.Erutcurts;
+import io.github.risu729.erutcurts.structure.MCExtension;
 import io.github.risu729.erutcurts.util.FileUtil;
 import io.github.risu729.erutcurts.util.RandomIDUtil;
 import io.github.risu729.mcbe.manifest4j.Header;

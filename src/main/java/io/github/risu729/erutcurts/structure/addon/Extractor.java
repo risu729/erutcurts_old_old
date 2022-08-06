@@ -7,8 +7,8 @@
 
 package io.github.risu729.erutcurts.structure.addon;
 
-import static io.github.risu729.erutcurts.structure.addon.DirectoryConfig.Pack;
 import static io.github.risu729.erutcurts.structure.addon.DirectoryConfig.Behavior;
+import static io.github.risu729.erutcurts.structure.addon.DirectoryConfig.Pack;
 
 import io.github.risu729.erutcurts.structure.MCExtension;
 import io.github.risu729.erutcurts.util.FileUtil;

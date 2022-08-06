@@ -7,15 +7,13 @@
 
 package io.github.risu729.erutcurts;
 
-import java.util.Objects;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.entities.MessageChannel;
-import java.util.Optional;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.Arrays;
-import java.util.function.Function;
 
 final class PackageModeChannel {
 
@@ -65,8 +63,7 @@ final class PackageModeChannel {
     if (this == obj) {
       return true;
     }
-    return (obj instanceof PackageModeChannel other)
-        && this.id == other.id;
+    return (obj instanceof PackageModeChannel other) && this.id == other.id;
   }
 
   @Override

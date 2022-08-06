@@ -10,7 +10,6 @@ package io.github.risu729.erutcurts.util;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadFactory;
-import java.util.concurrent.TimeUnit;
 
 public final class SchedulerUtil {
 

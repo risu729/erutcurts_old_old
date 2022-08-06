@@ -168,8 +168,7 @@ final class Listener extends ListenerAdapter {
         case INDEX -> {
           Path cacheDir = FileUtil.createTempDir();
           AddonCommands.replyIndex(
-              message,
-              Attachments.downloadAll(message, cacheDir, MCExtension.MCPACK.toString()));
+              message, Attachments.downloadAll(message, cacheDir, MCExtension.MCPACK.toString()));
           FileUtil.delete(cacheDir);
         }
 

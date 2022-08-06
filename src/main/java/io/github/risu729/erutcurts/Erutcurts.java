@@ -29,7 +29,7 @@ public final class Erutcurts {
   public static final OffsetDateTime LAST_RESTART = OffsetDateTime.now(ZoneOffset.UTC);
 
   public static void main(String[] args) {
-    
+
     JDA jda;
     var listener = new Listener();
     try {
@@ -38,13 +38,14 @@ public final class Erutcurts {
               .enableIntents(GatewayIntent.MESSAGE_CONTENT)
               .setActivity(Activity.playing(Command.HELP.getFullFormCommand()))
               .addEventListeners(listener)
-              .setEnableShutdownHook(false) // disable shutdown hook of jda to define the order of hooks
+              .setEnableShutdownHook(
+                  false) // disable shutdown hook of jda to define the order of hooks
               .build()
               .awaitReady();
     } catch (LoginException | InterruptedException e) {
       throw new RuntimeException(e);
     }
-    
+
     Runtime.getRuntime()
         .addShutdownHook(
             new Thread(

@@ -7,6 +7,7 @@
 
 package io.github.risu729.erutcurts.command;
 
+import io.github.risu729.erutcurts.TemplateButton;
 import io.github.risu729.erutcurts.structure.addon.StructureAddon;
 import java.awt.Color;
 import java.io.IOException;
@@ -17,7 +18,6 @@ import java.util.stream.Collectors;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
-import io.github.risu729.erutcurts.TemplateButton;
 
 public final class AddonCommands {
 

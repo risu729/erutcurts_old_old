@@ -24,13 +24,16 @@ import net.dv8tion.jda.api.interactions.components.ActionRow;
 
 final class PackageManager {
 
-  private static final List<Duration> PACKAGE_ALERT = List.of(Duration.ofHours(3), Duration.ofDays(1));
+  private static final List<Duration> PACKAGE_ALERT =
+      List.of(Duration.ofHours(3), Duration.ofDays(1));
   private static final Duration WAIT_PACKAGE_MODE_TERMINATION = Duration.ofMinutes(1);
 
   private static final int HISTORY_LIMIT = 100;
 
   private static final MessageEmbed LONG_STANDBY_EMBED =
-      new EmbedBuilder().setTitle("Alert").setColor(Color.ORANGE)
+      new EmbedBuilder()
+          .setTitle("Alert")
+          .setColor(Color.ORANGE)
           .setDescription(
               """
           Long standby since the Package command.
@@ -43,12 +46,18 @@ final class PackageManager {
           The former messages will be ignored.""",
               false)
           .build();
-  private static final MessageEmbed RESTART_EMBED = new EmbedBuilder().setTitle("Alert").setColor(Color.ORANGE)
-          .setDescription("""
+  private static final MessageEmbed RESTART_EMBED =
+      new EmbedBuilder()
+          .setTitle("Alert")
+          .setColor(Color.ORANGE)
+          .setDescription(
+              """
           The package mode will reset in a few seconds due to the restart of the bot.
-          If you wish to continue, please press the "Continue" button after a few minutes.""").build();
+          If you wish to continue, please press the "Continue" button after a few minutes.""")
+          .build();
   private static final ActionRow LONG_STANDBY_ACTION_ROW =
-      ActionRow.of(TemplateButton.OK_LONG_STANDBY, TemplateButton.DISMISS_LONG_STANDBY, TemplateButton.HELP);
+      ActionRow.of(
+          TemplateButton.OK_LONG_STANDBY, TemplateButton.DISMISS_LONG_STANDBY, TemplateButton.HELP);
   private static final ActionRow RESTART_ACTION_ROW =
       ActionRow.of(TemplateButton.CONTINUE_RESTART, TemplateButton.DELETE, TemplateButton.HELP);
 
@@ -81,7 +90,8 @@ final class PackageManager {
 
   private void scheduleLongStandbyAlert(long channelID, long delayInMinute) {
     PackageModeChannel packageModeChannel = packageModeChannels.get(channelID); // must exist
-    packageModeChannel.setSchedule(PackageModeChannel.ScheduleType.LONG_STANDBY_ALERT,
+    packageModeChannel.setSchedule(
+        PackageModeChannel.ScheduleType.LONG_STANDBY_ALERT,
         longStandbyAlertScheduler.schedule(
             () -> {
               packageModeChannel
@@ -90,7 +100,8 @@ final class PackageManager {
                   .setActionRows(LONG_STANDBY_ACTION_ROW)
                   .mentionRepliedUser(false)
                   .queue();
-              packageModeChannel.setSchedule(PackageModeChannel.ScheduleType.PACKAGE_MODE_TERMINATION,
+              packageModeChannel.setSchedule(
+                  PackageModeChannel.ScheduleType.PACKAGE_MODE_TERMINATION,
                   packageModeTerminationScheduler.schedule(
                       () -> disablePackageMode(packageModeChannel.getChannel()),
                       WAIT_PACKAGE_MODE_TERMINATION.toMinutes(),

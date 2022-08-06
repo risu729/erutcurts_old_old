@@ -10,12 +10,11 @@ package io.github.risu729.erutcurts;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;
-
+import net.dv8tion.jda.api.entities.emoji.EmojiUnion;
+import net.dv8tion.jda.api.interactions.components.Component;
 import net.dv8tion.jda.api.interactions.components.buttons.Button;
 import net.dv8tion.jda.api.interactions.components.buttons.ButtonStyle;
-import net.dv8tion.jda.api.entities.emoji.EmojiUnion;
 import net.dv8tion.jda.api.utils.data.DataObject;
-import net.dv8tion.jda.api.interactions.components.Component;
 
 public enum TemplateButton implements Button {
   SINGLE(ButtonStyle.PRIMARY, "Single"),
@@ -34,9 +33,7 @@ public enum TemplateButton implements Button {
   }
 
   public static Optional<TemplateButton> fromID(String id) {
-    return Arrays.stream(TemplateButton.values())
-        .filter(b -> id.equals(b.getId()))
-        .findFirst();
+    return Arrays.stream(TemplateButton.values()).filter(b -> id.equals(b.getId())).findFirst();
   }
 
   private final Button button;
