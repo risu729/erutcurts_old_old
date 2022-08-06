@@ -7,10 +7,8 @@
 
 package io.github.risu729.erutcurts.command;
 
-import static io.github.risu729.erutcurts.CustomizedButton.*;
-
-import io.github.risu729.erutcurts.structure.StructureAddon;
-import io.github.risu729.erutcurts.util.AttachmentUtil;
+import io.github.risu729.erutcurts.structure.addon.StructureAddon;
+import io.github.risu729.erutcurts.Attachments;
 import io.github.risu729.erutcurts.util.FileUtil;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -21,13 +19,14 @@ import java.util.List;
 import java.util.stream.Collectors;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
+import io.github.risu729.erutcurts.TemplateButton;
 
 public final class BehaviorCommands {
 
   private static final ActionRow MULTI_ACTION_ROW =
-      ActionRow.of(SINGLE.toButton(), INDEX.toButton(), DELETE.toButton(), HELP.toButton());
+      ActionRow.of(TemplateButton.SINGLE, TemplateButton.INDEX, TemplateButton.DELETE, TemplateButton.HELP);
   private static final ActionRow SINGLE_ACTION_ROW =
-      ActionRow.of(INDEX.toButton(), DELETE.toButton(), HELP.toButton());
+      ActionRow.of(TemplateButton.INDEX, TemplateButton.DELETE, TemplateButton.HELP);
 
   public static Message replyMulti(Message message, Collection<Path> structures) {
     Path tempDir = FileUtil.createTempDir();
@@ -38,7 +37,7 @@ public final class BehaviorCommands {
       throw new UncheckedIOException(e);
     }
     var result =
-        AttachmentUtil.replySingleFile(
+        Attachments.replySingleFile(
             message, packPath, structures.size() == 1 ? SINGLE_ACTION_ROW : MULTI_ACTION_ROW);
     FileUtil.delete(tempDir);
     return result;
@@ -82,7 +81,7 @@ public final class BehaviorCommands {
         throw new UncheckedIOException(e);
       }
     }
-    var result = AttachmentUtil.replyFiles(message, packPath, SINGLE_ACTION_ROW);
+    var result = Attachments.replyFiles(message, packPath, SINGLE_ACTION_ROW);
     FileUtil.delete(tempDir);
     return result;
   }

@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-package io.github.risu729.erutcurts;
+package io.github.risu729.erutcurts.structure.nbt;
 
 import com.github.steveice10.opennbt.NBTIO;
 import com.github.steveice10.opennbt.tag.builtin.CompoundTag;
@@ -47,7 +47,7 @@ final class NBTTest {
               .map(IntTag::getValue)
               .filter(i -> i != 0)
               .collect(Collectors.groupingBy(blockName::get, Collectors.counting()));
-      UtilCommands.replyDebugInfo(message, blockCount);
+      UtilCommands.replyDebugLog(message, blockCount);
       // SNBTIO.writeFile(, file.toFile(), true);
       // AttachmentUtil.replySingleFile(message, file,
       // ActionRow.of(CustomizedButton.DELETE.toButton()));

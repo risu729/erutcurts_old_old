@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-package io.github.risu729.erutcurts.util;
+package io.github.risu729.erutcurts;
 
 import java.awt.Color;
 import java.io.IOException;
@@ -31,35 +31,47 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.requests.restaction.MessageAction;
 import net.dv8tion.jda.api.utils.FileProxy;
+import io.github.risu729.erutcurts.util.RandomIDUtil;
+import java.util.function.Predicate;
 
-public final class AttachmentUtil {
+public final class Attachments {
 
   private static final EmbedBuilder COUNT_EMBED_BUILDER = new EmbedBuilder().setColor(Color.CYAN);
 
-  public static List<Path> download(Message message, Path directory, String... extensions) {
-    return download(message, directory, List.of(extensions));
+  public static List<Path> downloadAll(Message message, Path directory) {
+    return downloadAll(List.of(message), directory);
   }
 
-  public static List<Path> download(
+  public static List<Path> downloadAll(Collection<Message> messages, Path directory) {
+    return downloadAll(messages, directory, a -> true);
+  }
+
+  public static List<Path> downloadAll(Message message, Path directory, String... extensions) {
+    return downloadAll(List.of(message), directory, List.of(extensions));
+  }
+
+  public static List<Path> downloadAll(
       Message message, Path directory, Collection<String> extensions) {
-    return download(List.of(message), directory, extensions);
+    return downloadAll(List.of(message), directory, extensions);
   }
 
-  public static List<Path> download(
+  public static List<Path> downloadAll(
       Collection<Message> messages, Path directory, String... extensions) {
-    return download(messages, directory, List.of(extensions));
+    return downloadAll(messages, directory, List.of(extensions));
   }
 
-  public static List<Path> download(
+  public static List<Path> downloadAll(
       Collection<Message> messages, Path directory, Collection<String> extensions) {
+    return downloadAll(messages, directory, a -> extensions.stream().anyMatch(e -> e.equalsIgnoreCase(a.getFileExtension())));
+  }
+
+  public static List<Path> downloadAll(Collection<Message> messages, Path directory, Predicate<Message.Attachment> filter) {
     return messages.stream()
+        .map(Attachments::getSeparatedMessages)
+        .flatMap(List::stream)
         .map(Message::getAttachments)
         .flatMap(List::stream)
-        .filter(
-            a ->
-                extensions.isEmpty()
-                    ? true
-                    : extensions.stream().anyMatch(e -> e.equalsIgnoreCase(a.getFileExtension())))
+        .filter(filter)
         .collect(Collectors.collectingAndThen(Collectors.toList(), l -> download(l, directory)));
   }
 
@@ -189,7 +201,7 @@ public final class AttachmentUtil {
     };
   }
 
-  private AttachmentUtil() {
+  private Attachments() {
     throw new AssertionError();
   }
 }

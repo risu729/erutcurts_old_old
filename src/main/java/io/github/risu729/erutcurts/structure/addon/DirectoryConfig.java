@@ -5,11 +5,11 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-package io.github.risu729.erutcurts.structure;
+package io.github.risu729.erutcurts.structure.addon;
 
 import java.nio.file.Path;
 
-final class AddonDirectoryConfig {
+final class DirectoryConfig {
 
   public static final class Pack {
 
@@ -44,7 +44,7 @@ final class AddonDirectoryConfig {
     }
   }
 
-  private AddonDirectoryConfig() {
+  private DirectoryConfig() {
     throw new AssertionError();
   }
 }

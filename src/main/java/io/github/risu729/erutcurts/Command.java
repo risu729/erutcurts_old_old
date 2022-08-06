@@ -25,7 +25,7 @@ public enum Command {
   GENERATE("g"),
   AUTO_GENERATE(false);
 
-  public static final String PREFIX = "..";
+  private static final String PREFIX = "..";
 
   public static Optional<Command> fromString(String command) {
     return Arrays.stream(Command.values())

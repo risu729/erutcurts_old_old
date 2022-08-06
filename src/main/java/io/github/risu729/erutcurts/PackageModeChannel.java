@@ -11,55 +11,53 @@ import java.util.Objects;
 import java.util.concurrent.ScheduledFuture;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.entities.MessageChannel;
+import java.util.Optional;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Arrays;
+import java.util.function.Function;
 
 final class PackageModeChannel {
 
+  public static enum ScheduleType {
+    LONG_STANDBY_ALERT,
+    PACKAGE_MODE_TERMINATION;
+  }
+
   private final JDA jda;
   private final long id;
-  private ScheduledFuture<?> longStandbyAlert;
-  private ScheduledFuture<?> packageTermination;
+  private Map<ScheduleType, ScheduledFuture<?>> schedules = new ConcurrentHashMap<>();
 
   public PackageModeChannel(MessageChannel channel) {
     this.jda = channel.getJDA();
     this.id = channel.getIdLong();
   }
 
+  public long getChannelID() {
+    return id;
+  }
+
   public MessageChannel getChannel() {
     return jda.getChannelById(MessageChannel.class, id);
   }
 
-  public void setLongStandbyAlert(ScheduledFuture<?> longStandbyAlert) {
-    this.longStandbyAlert = longStandbyAlert;
+  public void setSchedule(ScheduleType type, ScheduledFuture<?> schedule) {
+    cancelSchedule(type);
+    schedules.put(type, schedule);
   }
 
-  public ScheduledFuture<?> getLongStandbyAlert() {
-    return Objects.requireNonNull(longStandbyAlert);
+  public Optional<ScheduledFuture<?>> getSchedule(ScheduleType type) {
+    return Optional.ofNullable(schedules.get(type));
   }
 
-  public boolean cancelLongStandbyAlert() {
-    if (longStandbyAlert == null) {
-      return false;
-    }
-    return longStandbyAlert.cancel(true);
+  public boolean cancelSchedule(ScheduleType type) {
+    boolean result = getSchedule(type).map(s -> s.cancel(true)).orElse(false);
+    schedules.remove(type);
+    return result;
   }
 
-  public void setPackageTermination(ScheduledFuture<?> packageTermination) {
-    this.packageTermination = packageTermination;
-  }
-
-  public ScheduledFuture<?> getPackageTermination() {
-    return Objects.requireNonNull(packageTermination);
-  }
-
-  public boolean cancelPackageTermination() {
-    if (packageTermination == null) {
-      return false;
-    }
-    return packageTermination.cancel(true);
-  }
-
-  public boolean cancelAll() {
-    return cancelLongStandbyAlert() && cancelPackageTermination();
+  public boolean cancelAllSchedules() {
+    return Arrays.stream(ScheduleType.values()).map(this::cancelSchedule).allMatch(b -> b);
   }
 
   @Override
@@ -68,12 +66,12 @@ final class PackageModeChannel {
       return true;
     }
     return (obj instanceof PackageModeChannel other)
-        && this.getChannel().getIdLong() == other.getChannel().getIdLong();
+        && this.id == other.id;
   }
 
   @Override
   public int hashCode() {
-    return Long.hashCode(this.getChannel().getIdLong());
+    return Long.hashCode(id);
   }
 
   @Override
@@ -83,10 +81,8 @@ final class PackageModeChannel {
     str.append(id);
     str.append("\nchannel: ");
     str.append(getChannel());
-    str.append("\nlongStandbyAlert: ");
-    str.append(longStandbyAlert);
-    str.append("\npackageTermination: ");
-    str.append(packageTermination);
+    str.append("\nschedules: ");
+    str.append(schedules);
     return str.toString();
   }
 }

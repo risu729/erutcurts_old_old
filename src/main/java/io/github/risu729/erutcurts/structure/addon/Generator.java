@@ -5,17 +5,19 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-package io.github.risu729.erutcurts.structure;
+package io.github.risu729.erutcurts.structure.addon;
 
-import static io.github.risu729.erutcurts.structure.AddonDirectoryConfig.*;
+import static io.github.risu729.erutcurts.structure.addon.DirectoryConfig.Pack;
+import static io.github.risu729.erutcurts.structure.addon.DirectoryConfig.Behavior;
 
+import io.github.risu729.erutcurts.structure.MCExtension;
 import io.github.risu729.erutcurts.util.FileUtil;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.lingala.zip4j.ZipFile;
 
-final class AddonGenerator {
+final class Generator {
 
   public static Path generateBehavior(StructureAddon structureAddon, Path target)
       throws IOException {
@@ -72,7 +74,7 @@ final class AddonGenerator {
     return zipFilePath;
   }
 
-  private AddonGenerator() {
+  private Generator() {
     throw new AssertionError();
   }
 }

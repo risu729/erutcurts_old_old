@@ -7,11 +7,10 @@
 
 package io.github.risu729.erutcurts.command;
 
-import static io.github.risu729.erutcurts.CustomizedButton.*;
 
-import io.github.risu729.erutcurts.CustomizedButton;
+import io.github.risu729.erutcurts.TemplateButton;
 import io.github.risu729.erutcurts.Erutcurts;
-import io.github.risu729.erutcurts.util.AttachmentUtil;
+import io.github.risu729.erutcurts.Attachments;
 import io.github.risu729.erutcurts.util.FileUtil;
 import java.awt.Color;
 import java.io.IOException;
@@ -30,7 +29,12 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
+import net.dv8tion.jda.api.interactions.components.ActionComponent;
+import net.dv8tion.jda.api.interactions.components.ItemComponent;
 import net.dv8tion.jda.api.interactions.components.buttons.Button;
+import net.dv8tion.jda.api.interactions.components.Component;
+import net.dv8tion.jda.api.requests.restaction.MessageAction;
+import java.util.stream.Stream;
 
 public final class UtilCommands {
 
@@ -52,16 +56,19 @@ public final class UtilCommands {
           .build();
   private static final EmbedBuilder ERROR_EMBED_BUILDER =
       new EmbedBuilder().setTitle("ERROR").setColor(Color.RED);
-  private static final EmbedBuilder DEBUG_INFO_EMBED_BUILDER =
-      new EmbedBuilder().setTitle("DEBUG").setColor(Color.BLACK);
+  
   private static final ActionRow HELP_ACTION_ROW =
-      ActionRow.of(DELETE.toButton(), HELP_URL.toButton());
-  private static final ActionRow INFO_ACTION_ROW = ActionRow.of(DELETE.toButton());
+      ActionRow.of(TemplateButton.DELETE, TemplateButton.HELP_URL);
+  private static final ActionRow INFO_ACTION_ROW = ActionRow.of(TemplateButton.DELETE);
   private static final ActionRow ERROR_ACTION_ROW =
-      ActionRow.of(OK.toButton(), DETAIL_ERROR.toButton(), HELP.toButton());
+      ActionRow.of(TemplateButton.OK, TemplateButton.DETAIL_ERROR, TemplateButton.HELP);
   private static final ActionRow STACK_TRACE_ACTION_ROW =
-      ActionRow.of(OK.toButton(), HELP.toButton());
-  private static final String STACK_TRACE_FILE_NAME = "stacktrace";
+      ActionRow.of(TemplateButton.OK, TemplateButton.HELP);
+
+  private static final String STACK_TRACE_FILENAME = "stacktrace";
+
+  private static final String DEBUG_LOG_FILENAME = "debug_log.txt";
+  private static final int ATTACH_DEBUG_LOG_FILE_THRESHOLD = 100;
 
   public static void replyHelp(Message message) {
     message
@@ -81,17 +88,16 @@ public final class UtilCommands {
             m ->
                 m.editMessageEmbeds(
                         new EmbedBuilder(INFO_EMBED)
-                            .setFooter(
-                                String.format("ping: %d ms", System.currentTimeMillis() - time))
+                            .setFooter(String.format("ping: %d ms", System.currentTimeMillis() - time))
                             .build())
                     .queue());
   }
 
   public static void replyError(Message message, Throwable throwable) {
     Path tempDir = FileUtil.createTempDir();
-    Path stackTrace = tempDir.resolve(Path.of(STACK_TRACE_FILE_NAME));
+    Path stackTrace = tempDir.resolve(Path.of(STACK_TRACE_FILENAME));
     try (var sw = new StringWriter();
-        var pw = new PrintWriter(sw)) {
+      var pw = new PrintWriter(sw)) {
       throwable.printStackTrace(pw);
       pw.flush();
       Files.writeString(stackTrace, sw.toString());
@@ -99,8 +105,7 @@ public final class UtilCommands {
       throw new UncheckedIOException(e);
     }
     message
-        .replyEmbeds(
-            new EmbedBuilder(ERROR_EMBED_BUILDER).setDescription(throwable.toString()).build())
+        .replyEmbeds(new EmbedBuilder(ERROR_EMBED_BUILDER).setDescription(throwable.toString()).build())
         .addFile(stackTrace.toFile())
         .setActionRows(ERROR_ACTION_ROW)
         .mentionRepliedUser(false)
@@ -111,14 +116,14 @@ public final class UtilCommands {
   public static void replyStackTrace(Message message) {
     List<Message.Attachment> attachments = message.getAttachments();
     if (attachments.size() != 1
-        || !attachments.get(0).getFileName().equals(STACK_TRACE_FILE_NAME)) {
+        || !attachments.get(0).getFileName().equals(STACK_TRACE_FILENAME)) {
       throw new IllegalArgumentException(
           "message has several attachments or doesn't have a stacktrace attachment: " + message);
     }
     Path tempDir = FileUtil.createTempDir();
     String stackTrace;
     try {
-      stackTrace = Files.readString(AttachmentUtil.download(attachments.get(0), tempDir));
+      stackTrace = Files.readString(Attachments.download(attachments.get(0), tempDir));
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
@@ -129,46 +134,56 @@ public final class UtilCommands {
         .queue();
   }
 
-  public static void replyDebugInfo(Message message, Object o) {
-    var info = String.valueOf(o);
-    if (info.length() > MessageEmbed.DESCRIPTION_MAX_LENGTH) {
-      info = info.substring(0, MessageEmbed.DESCRIPTION_MAX_LENGTH - 1);
+  public static void replyDebugLog(Message message, Object obj) {
+    var builder = new EmbedBuilder().setTitle("DEBUG").setColor(Color.BLACK);
+    String debugLog = String.valueOf(obj);
+    
+    boolean doAttachFile = debugLog.length() > ATTACH_DEBUG_LOG_FILE_THRESHOLD;
+    Path tempDir = null;
+    Path debugLogPath = null;
+    if (doAttachFile) {
+      tempDir = FileUtil.createTempDir();
+      debugLogPath = tempDir.resolve(Path.of(DEBUG_LOG_FILENAME));
+      try {
+        Files.writeString(debugLogPath, debugLog);
+      } catch (IOException e) {
+        throw new UncheckedIOException(e);
+      }
+      
+      builder.setFooter(String.format("This debug log might be partially omitted. See \"debug_log.txt\" for the full log.", DEBUG_LOG_FILENAME));
     }
-    message
-        .replyEmbeds(new EmbedBuilder(DEBUG_INFO_EMBED_BUILDER).setDescription(info).build())
-        .setActionRows(INFO_ACTION_ROW)
+    
+    if (debugLog.length() > MessageEmbed.DESCRIPTION_MAX_LENGTH) {
+      debugLog = debugLog.substring(0, MessageEmbed.DESCRIPTION_MAX_LENGTH - 1);
+    }
+    
+    MessageAction messageAction = message.replyEmbeds(builder.setDescription(debugLog).build());
+    if (doAttachFile) {
+      messageAction.addFile(debugLogPath.toFile());
+      FileUtil.delete(tempDir);
+    }
+    messageAction.setActionRows(INFO_ACTION_ROW)
         .mentionRepliedUser(false)
         .queue();
   }
 
   public static void deleteMessage(Message message) {
-    message.delete().queue();
+    Attachments.getSeparatedMessages(message).forEach(m -> m.delete().queue());
   }
 
   public static void reactCheckMark(Message message) {
-    message.addReaction(Emoji.fromUnicode("U+2705")).queue();
+    message.addReaction(Emoji.fromUnicode("U+2705")).queue(); // white heavy check mark
   }
 
-  public static void disableButtons(Message message, CustomizedButton... buttons) {
-    EnumSet<CustomizedButton> targetButtons = EnumSet.noneOf(CustomizedButton.class);
+  public static void disableButtons(Message message, TemplateButton... buttons) {
+    final EnumSet<TemplateButton> targetButtons = EnumSet.noneOf(TemplateButton.class); 
     targetButtons.addAll(Arrays.asList(buttons));
     List<ActionRow> newActionRows =
         message.getActionRows().stream()
-            .map(
-                actionRow ->
-                    actionRow.getComponents().stream()
-                        .map(
-                            component -> {
-                              if (component instanceof Button button) {
-                                var cb = CustomizedButton.fromButton(button).orElseThrow();
-                                return targetButtons.contains(cb)
-                                    ? cb.toButtonDisabled()
-                                    : cb.toButton();
-                              } else {
-                                return component;
-                              }
-                            })
-                        .collect(Collectors.collectingAndThen(Collectors.toList(), ActionRow::of)))
+            .map(ActionRow::getComponents)
+            .map(List::stream)
+            .map(s -> s.map(component -> !(component instanceof Button button) || button.isDisabled() ? component : targetButtons.contains(TemplateButton.fromButton(button).orElseThrow()) ? button.asDisabled() : button))
+            .map(s -> s.collect(Collectors.collectingAndThen(Collectors.toList(), ActionRow::of)))
             .toList();
     message.editMessageComponents(newActionRows).queue();
   }

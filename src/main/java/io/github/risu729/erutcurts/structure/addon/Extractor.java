@@ -5,10 +5,12 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-package io.github.risu729.erutcurts.structure;
+package io.github.risu729.erutcurts.structure.addon;
 
-import static io.github.risu729.erutcurts.structure.AddonDirectoryConfig.*;
+import static io.github.risu729.erutcurts.structure.addon.DirectoryConfig.Pack;
+import static io.github.risu729.erutcurts.structure.addon.DirectoryConfig.Behavior;
 
+import io.github.risu729.erutcurts.structure.MCExtension;
 import io.github.risu729.erutcurts.util.FileUtil;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -16,7 +18,7 @@ import java.nio.file.Path;
 import java.util.stream.Stream;
 import net.lingala.zip4j.ZipFile;
 
-final class AddonExtractor {
+final class Extractor {
 
   public static StructureAddon extractBehavior(Path pack) throws IOException {
     Path tempDir = FileUtil.createTempDir();
@@ -45,7 +47,7 @@ final class AddonExtractor {
     return result;
   }
 
-  private AddonExtractor() {
+  private Extractor() {
     throw new AssertionError();
   }
 }

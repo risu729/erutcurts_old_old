@@ -7,8 +7,6 @@
 
 package io.github.risu729.erutcurts;
 
-import static io.github.risu729.erutcurts.CustomizedButton.*;
-
 import io.github.risu729.erutcurts.util.SchedulerUtil;
 import java.awt.Color;
 import java.time.Duration;
@@ -26,21 +24,18 @@ import net.dv8tion.jda.api.interactions.components.ActionRow;
 
 final class PackageManager {
 
-  private static final Duration FIRST_PACKAGE_ALERT = Duration.ofHours(3);
-  private static final Duration SECOND_PACKAGE_ALERT = Duration.ofDays(1);
-  private static final Duration WAIT_PACKAGE_TERMINATION = Duration.ofMinutes(1);
+  private static final List<Duration> PACKAGE_ALERT = List.of(Duration.ofHours(3), Duration.ofDays(1));
+  private static final Duration WAIT_PACKAGE_MODE_TERMINATION = Duration.ofMinutes(1);
 
   private static final int HISTORY_LIMIT = 100;
 
-  private static final EmbedBuilder ALERT_EMBED_BUILDER =
-      new EmbedBuilder().setTitle("Alert").setColor(Color.ORANGE);
   private static final MessageEmbed LONG_STANDBY_EMBED =
-      new EmbedBuilder(ALERT_EMBED_BUILDER)
+      new EmbedBuilder().setTitle("Alert").setColor(Color.ORANGE)
           .setDescription(
               """
           Long standby since the Package command.
           If you would like to continue in package mode, press the Dismiss button.
-          Otherwise, the package mode terminates automatically in 1 minute.""")
+          Otherwise, the package mode terminates automatically in a minute.""")
           .addField(
               "Note",
               """
@@ -48,17 +43,14 @@ final class PackageManager {
           The former messages will be ignored.""",
               false)
           .build();
-  private static final MessageEmbed RESTART_EMBED =
-      new EmbedBuilder(ALERT_EMBED_BUILDER)
-          .setDescription(
-              """
+  private static final MessageEmbed RESTART_EMBED = new EmbedBuilder().setTitle("Alert").setColor(Color.ORANGE)
+          .setDescription("""
           The package mode will reset in a few seconds due to the restart of the bot.
-          If you wish to continue, please press the "Continue" button after a few minutes.""")
-          .build();
+          If you wish to continue, please press the "Continue" button after a few minutes.""").build();
   private static final ActionRow LONG_STANDBY_ACTION_ROW =
-      ActionRow.of(OK_LONG_STANDBY.toButton(), DISMISS_LONG_STANDBY.toButton(), HELP.toButton());
+      ActionRow.of(TemplateButton.OK_LONG_STANDBY, TemplateButton.DISMISS_LONG_STANDBY, TemplateButton.HELP);
   private static final ActionRow RESTART_ACTION_ROW =
-      ActionRow.of(CONTINUE_RESTART.toButton(), DELETE.toButton(), HELP.toButton());
+      ActionRow.of(TemplateButton.CONTINUE_RESTART, TemplateButton.DELETE, TemplateButton.HELP);
 
   // key is the ID of channel
   private final Map<Long, PackageModeChannel> packageModeChannels = new ConcurrentHashMap<>();
@@ -66,20 +58,20 @@ final class PackageManager {
   private final ScheduledExecutorService longStandbyAlertScheduler =
       SchedulerUtil.newScheduledDaemonThreadPool(5);
 
-  private final ScheduledExecutorService packageTerminationScheduler =
+  private final ScheduledExecutorService packageModeTerminationScheduler =
       SchedulerUtil.newScheduledDaemonThreadPool(1);
 
   public void enablePackageMode(MessageChannel channel, boolean isFirst) {
     disablePackageMode(channel);
     long channelID = channel.getIdLong();
     packageModeChannels.put(channelID, new PackageModeChannel(channel));
-    scheduleLongStandbyAlert(
-        channelID, (isFirst ? FIRST_PACKAGE_ALERT : SECOND_PACKAGE_ALERT).toMinutes());
+    scheduleLongStandbyAlert(channelID, (PACKAGE_ALERT.get(isFirst ? 0 : 1)).toMinutes());
   }
 
   public void disablePackageMode(MessageChannel channel) {
-    if (packageModeChannels.containsKey(channel.getIdLong())) {
-      packageModeChannels.remove(channel.getIdLong()).cancelAll();
+    var packageModeChannel = packageModeChannels.remove(channel.getIdLong());
+    if (packageModeChannel != null) {
+      packageModeChannel.cancelAllSchedules();
     }
   }
 
@@ -87,12 +79,28 @@ final class PackageManager {
     return packageModeChannels.containsKey(channel.getIdLong());
   }
 
-  public PackageModeChannel getPackageModeChannel(MessageChannel channel) {
-    return packageModeChannels.get(channel.getIdLong());
+  private void scheduleLongStandbyAlert(long channelID, long delayInMinute) {
+    PackageModeChannel packageModeChannel = packageModeChannels.get(channelID); // must exist
+    packageModeChannel.setSchedule(PackageModeChannel.ScheduleType.LONG_STANDBY_ALERT,
+        longStandbyAlertScheduler.schedule(
+            () -> {
+              packageModeChannel
+                  .getChannel()
+                  .sendMessageEmbeds(LONG_STANDBY_EMBED)
+                  .setActionRows(LONG_STANDBY_ACTION_ROW)
+                  .mentionRepliedUser(false)
+                  .queue();
+              packageModeChannel.setSchedule(PackageModeChannel.ScheduleType.PACKAGE_MODE_TERMINATION,
+                  packageModeTerminationScheduler.schedule(
+                      () -> disablePackageMode(packageModeChannel.getChannel()),
+                      WAIT_PACKAGE_MODE_TERMINATION.toMinutes(),
+                      TimeUnit.MINUTES));
+            },
+            delayInMinute,
+            TimeUnit.MINUTES));
   }
 
   public List<Message> getMessagesInPackage(Message message) {
-    disablePackageMode(message.getChannel());
     List<Message> history;
     try {
       history =
@@ -105,35 +113,22 @@ final class PackageManager {
     } catch (ExecutionException | InterruptedException e) {
       throw new IllegalStateException(e);
     }
-    int packageIndex =
+    int packageCommandIndex =
         history.stream()
             .map(Message::getContentRaw)
             .map(Command::fromString)
             .map(o -> o.orElse(null))
             .toList()
             .indexOf(Command.PACKAGE);
-    return history.subList(0, packageIndex == -1 ? history.size() : packageIndex + 1);
+    return history.subList(0, packageCommandIndex == -1 ? history.size() : packageCommandIndex + 1);
   }
 
-  private void scheduleLongStandbyAlert(long channelID, long delayInMinute) {
-    PackageModeChannel packageModeChannel = packageModeChannels.get(channelID);
-    packageModeChannel.setLongStandbyAlert(
-        longStandbyAlertScheduler.schedule(
-            () -> {
-              packageModeChannel
-                  .getChannel()
-                  .sendMessageEmbeds(LONG_STANDBY_EMBED)
-                  .setActionRows(LONG_STANDBY_ACTION_ROW)
-                  .mentionRepliedUser(false)
-                  .queue();
-              packageModeChannel.setPackageTermination(
-                  packageTerminationScheduler.schedule(
-                      () -> disablePackageMode(packageModeChannel.getChannel()),
-                      WAIT_PACKAGE_TERMINATION.toMinutes(),
-                      TimeUnit.MINUTES));
-            },
-            delayInMinute,
-            TimeUnit.MINUTES));
+  public void shutdown() {
+    longStandbyAlertScheduler.shutdownNow();
+    packageModeTerminationScheduler.shutdownNow();
+    packageModeChannels.values().stream()
+        .map(PackageModeChannel::getChannel)
+        .forEach(PackageManager::sendRestartAlert);
   }
 
   private static void sendRestartAlert(MessageChannel channel) {
@@ -142,13 +137,5 @@ final class PackageManager {
         .setActionRows(RESTART_ACTION_ROW)
         .mentionRepliedUser(false)
         .complete();
-  }
-
-  public void shutdown() {
-    longStandbyAlertScheduler.shutdownNow();
-    packageTerminationScheduler.shutdownNow();
-    packageModeChannels.values().stream()
-        .map(PackageModeChannel::getChannel)
-        .forEach(PackageManager::sendRestartAlert);
   }
 }

@@ -7,9 +7,7 @@
 
 package io.github.risu729.erutcurts.command;
 
-import static io.github.risu729.erutcurts.CustomizedButton.*;
-
-import io.github.risu729.erutcurts.structure.StructureAddon;
+import io.github.risu729.erutcurts.structure.addon.StructureAddon;
 import java.awt.Color;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -19,16 +17,15 @@ import java.util.stream.Collectors;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
+import io.github.risu729.erutcurts.TemplateButton;
 
 public final class AddonCommands {
 
-  private static final EmbedBuilder INDEX_EMBED_BUILDER =
-      new EmbedBuilder().setTitle("Index").setColor(Color.CYAN);
   private static final ActionRow INDEX_ACTION_ROW =
-      ActionRow.of(DELETE.toButton(), HELP.toButton());
+      ActionRow.of(TemplateButton.DELETE, TemplateButton.HELP);
 
   public static void replyIndex(Message message, Collection<Path> packs) {
-    var builder = new EmbedBuilder(INDEX_EMBED_BUILDER);
+    var builder = new EmbedBuilder().setTitle("Index").setColor(Color.CYAN);
     for (var p : packs) {
       try (var addon = StructureAddon.fromBehavior(p)) {
         builder.addField(

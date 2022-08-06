@@ -11,7 +11,6 @@ import io.github.risu729.erutcurts.command.AddonCommands;
 import io.github.risu729.erutcurts.command.BehaviorCommands;
 import io.github.risu729.erutcurts.command.UtilCommands;
 import io.github.risu729.erutcurts.structure.MCExtension;
-import io.github.risu729.erutcurts.util.AttachmentUtil;
 import io.github.risu729.erutcurts.util.FileUtil;
 import io.github.risu729.erutcurts.util.SchedulerUtil;
 import java.nio.file.Path;
@@ -45,12 +44,12 @@ final class Listener extends ListenerAdapter {
   @Override
   public void onMessageReceived(MessageReceivedEvent event) {
 
-    Message message = event.getMessage();
-    MessageChannel channel = event.getChannel();
-    boolean isPackageMode = packageManager.isPackageMode(event.getChannel());
+    final Message message = event.getMessage();
+    final MessageChannel channel = event.getChannel();
+    final boolean isPackageMode = packageManager.isPackageMode(event.getChannel());
 
-    // ignore bot messages
-    if (message.getAuthor().isBot()) {
+    // ignore self messages
+    if (message.getAuthor().getIdLong() == message.getJDA().getSelfUser().getIdLong()) {
       return;
     }
 
@@ -58,32 +57,23 @@ final class Listener extends ListenerAdapter {
     if (commandOptional.isEmpty() && isPackageMode) {
       return;
     }
-    Command command = commandOptional.orElse(Command.AUTO_GENERATE);
+    final Command command = commandOptional.orElse(Command.AUTO_GENERATE);
 
     try {
       switch (command) {
-        case DEBUG -> {
-          UtilCommands.replyDebugInfo(
-              message, AttachmentUtil.getSeparatedMessages(message.getReferencedMessage()));
-        }
-
-        case NBT -> {
-          var cacheDir = FileUtil.createTempDir();
-          NBTTest.replyNBT(message, AttachmentUtil.download(message, cacheDir).get(0));
-          FileUtil.delete(cacheDir);
-        }
+        case DEBUG -> UtilCommands.replyDebugLog(message, "risu".repeat(1500));
 
         case HELP -> UtilCommands.replyHelp(message);
 
         case INFO -> UtilCommands.replyInfo(message);
 
-        case PACKAGE, PACKAGE_CONTINUE, CANCEL -> {
-          switch (command) {
-            case PACKAGE -> packageManager.enablePackageMode(channel, true);
-            case PACKAGE_CONTINUE -> packageManager.enablePackageMode(channel, false);
-            case CANCEL -> packageManager.disablePackageMode(channel);
-            default -> throw new AssertionError();
-          }
+        case PACKAGE, PACKAGE_CONTINUE -> {
+          packageManager.enablePackageMode(channel, command == Command.PACKAGE);
+          UtilCommands.reactCheckMark(message);
+        }
+
+        case CANCEL -> {
+          packageManager.disablePackageMode(channel);
           UtilCommands.reactCheckMark(message);
         }
 
@@ -103,12 +93,11 @@ final class Listener extends ListenerAdapter {
             packageManager.disablePackageMode(channel);
           }
 
-          Path cacheDir;
-          cacheDir = FileUtil.createTempDir();
+          Path cacheDir = FileUtil.createTempDir();
           List<Path> structures =
-              AttachmentUtil.download(targetMessages, cacheDir, MCExtension.MCSTRUCTURE.toString());
+              Attachments.downloadAll(targetMessages, cacheDir, MCExtension.MCSTRUCTURE.toString());
           if (structures.isEmpty()) {
-            if (command == Command.GENERATE) {
+            if (command != Command.AUTO_GENERATE) {
               throw new IllegalArgumentException("No structure files are found");
             }
             return;
@@ -131,16 +120,17 @@ final class Listener extends ListenerAdapter {
                     .orElseThrow();
           }
 
-          Message sentMessage = BehaviorCommands.replyMulti(reference, structures);
-          structureCaches.put(sentMessage.getIdLong(), structures);
+          long sentMessage = BehaviorCommands.replyMulti(reference, structures).getIdLong();
+          structureCaches.put(sentMessage, structures);
           cacheDeleteScheduler.schedule(
               () -> {
-                structureCaches.remove(sentMessage.getIdLong());
+                structureCaches.remove(sentMessage);
                 FileUtil.delete(cacheDir);
               },
               WAIT_CACHE_DELETION.toMinutes(),
               TimeUnit.MINUTES);
         }
+
         default -> throw new UnsupportedOperationException("Unsuppported Command: " + command);
       }
     } catch (RuntimeException | Error e) {
@@ -151,13 +141,14 @@ final class Listener extends ListenerAdapter {
 
   @Override
   public void onButtonInteraction(ButtonInteractionEvent event) {
+
     // avoid "This interaction failed"
     event.deferEdit().queue();
 
-    Message message = event.getMessage();
-    MessageChannel channel = event.getChannel();
+    final Message message = event.getMessage();
+    final MessageChannel channel = event.getChannel();
 
-    CustomizedButton button = CustomizedButton.fromID(event.getComponentId()).orElseThrow();
+    final TemplateButton button = TemplateButton.fromID(event.getComponentId()).orElseThrow();
 
     try {
       switch (button) {
@@ -170,7 +161,7 @@ final class Listener extends ListenerAdapter {
           }
           Path cacheDir = FileUtil.createTempDir();
           BehaviorCommands.replySingleFromBehaviors(
-              message, AttachmentUtil.download(message, cacheDir, MCExtension.MCPACK.toString()));
+              message, Attachments.downloadAll(message, cacheDir, MCExtension.MCPACK.toString()));
           FileUtil.delete(cacheDir);
         }
 
@@ -178,15 +169,11 @@ final class Listener extends ListenerAdapter {
           Path cacheDir = FileUtil.createTempDir();
           AddonCommands.replyIndex(
               message,
-              AttachmentUtil.download(
-                  AttachmentUtil.getSeparatedMessages(message),
-                  cacheDir,
-                  MCExtension.MCPACK.toString()));
+              Attachments.downloadAll(message, cacheDir, MCExtension.MCPACK.toString()));
           FileUtil.delete(cacheDir);
         }
 
-        case OK, DELETE -> AttachmentUtil.getSeparatedMessages(message).stream()
-            .forEach(UtilCommands::deleteMessage);
+        case OK, DELETE -> UtilCommands.deleteMessage(message);
 
         case OK_LONG_STANDBY -> {
           packageManager.disablePackageMode(channel);
@@ -199,12 +186,12 @@ final class Listener extends ListenerAdapter {
         }
 
         case CONTINUE_RESTART -> {
-          // if not yet restarted after the restart alert
+          // if not yet restarted after the restart alert has sent
           if (TimeUtil.getTimeCreated(message).isAfter(Erutcurts.LAST_RESTART)) {
             throw new UnsupportedOperationException("Continue is not yet available: " + button);
           }
           packageManager.enablePackageMode(channel, false);
-          UtilCommands.disableButtons(message, CustomizedButton.CONTINUE_RESTART);
+          UtilCommands.disableButtons(message, TemplateButton.CONTINUE_RESTART);
         }
 
         case DETAIL_ERROR -> UtilCommands.replyStackTrace(message);

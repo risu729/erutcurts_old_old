@@ -1,0 +1,91 @@
+/*
+ * Copyright (c) 2022 Risu
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+package io.github.risu729.erutcurts;
+
+import java.util.Arrays;
+import java.util.Objects;
+import java.util.Optional;
+
+import net.dv8tion.jda.api.interactions.components.buttons.Button;
+import net.dv8tion.jda.api.interactions.components.buttons.ButtonStyle;
+import net.dv8tion.jda.api.entities.emoji.EmojiUnion;
+import net.dv8tion.jda.api.utils.data.DataObject;
+import net.dv8tion.jda.api.interactions.components.Component;
+
+public enum TemplateButton implements Button {
+  SINGLE(ButtonStyle.PRIMARY, "Single"),
+  INDEX(ButtonStyle.PRIMARY, "Index"),
+  DELETE(ButtonStyle.DANGER, "Delete"),
+  HELP(ButtonStyle.SECONDARY, "Help"),
+  HELP_URL(ButtonStyle.LINK, "https://github.com/risu729/erutcurts/blob/main/README.md", "More"),
+  OK(ButtonStyle.SUCCESS, "OK"),
+  OK_LONG_STANDBY(ButtonStyle.SUCCESS, "OK"),
+  DISMISS_LONG_STANDBY(ButtonStyle.DANGER, "Dismiss"),
+  CONTINUE_RESTART(ButtonStyle.SUCCESS, "Continue"),
+  DETAIL_ERROR(ButtonStyle.PRIMARY, "Detail");
+
+  public static Optional<TemplateButton> fromButton(Button button) {
+    return fromID(button.getId());
+  }
+
+  public static Optional<TemplateButton> fromID(String id) {
+    return Arrays.stream(TemplateButton.values())
+        .filter(b -> id.equals(b.getId()))
+        .findFirst();
+  }
+
+  private final Button button;
+
+  TemplateButton(ButtonStyle style, String label) {
+    this(style, null, label);
+  }
+
+  TemplateButton(ButtonStyle style, String idOrURL, String label) {
+    button = Button.of(style, Objects.requireNonNullElseGet(idOrURL, this::toString), label);
+  }
+
+  @Override
+  public Component.Type getType() {
+    return button.getType();
+  }
+
+  @Override
+  public String getId() {
+    return button.getId();
+  }
+
+  @Override
+  public String getLabel() {
+    return button.getLabel();
+  }
+
+  @Override
+  public ButtonStyle getStyle() {
+    return button.getStyle();
+  }
+
+  @Override
+  public String getUrl() {
+    return button.getUrl();
+  }
+
+  @Override
+  public EmojiUnion getEmoji() {
+    return button.getEmoji();
+  }
+
+  @Override
+  public boolean isDisabled() {
+    return button.isDisabled();
+  }
+
+  @Override
+  public DataObject toData() {
+    return button.toData();
+  }
+}

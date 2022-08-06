@@ -5,8 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-package io.github.risu729.erutcurts.structure;
+package io.github.risu729.erutcurts.structure.addon;
 
+import io.github.risu729.erutcurts.structure.MCExtension;
 import io.github.risu729.erutcurts.Erutcurts;
 import io.github.risu729.erutcurts.util.FileUtil;
 import io.github.risu729.erutcurts.util.RandomIDUtil;
@@ -29,7 +30,7 @@ public final class StructureAddon implements AutoCloseable {
 
   private static final Metadata.GeneratedWith ERUTCURTS_GENERATED_WITH =
       new Metadata.GeneratedWith.Builder()
-          .name("Erutcurts")
+          .name(Erutcurts.SERVICE_NAME)
           .versions(SemVer.fromString(Erutcurts.VERSION))
           .build();
 
@@ -56,11 +57,11 @@ public final class StructureAddon implements AutoCloseable {
   }
 
   public static StructureAddon fromBehavior(Path pack) throws IOException {
-    return AddonExtractor.extractBehavior(pack);
+    return Extractor.extractBehavior(pack);
   }
 
   public Path generateBehavior(Path target) throws IOException {
-    return AddonGenerator.generateBehavior(this, target);
+    return Generator.generateBehavior(this, target);
   }
 
   /*
