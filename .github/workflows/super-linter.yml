@@ -10,10 +10,50 @@ name: Super Linter
 
 on: [push, pull_request, workflow_dispatch]
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
+  format:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Paths Changes Filter
+         uses: dorny/paths-filter@v2
+         with:
+           filters: |
+             java:
+               - '**/*.java'
+         id: filter
+         if: github.event_name != 'workflow_dispatch'
+   
+      - name: Setup Java JDK
+        id: setup
+        uses: actions/setup-java@v3
+        with:
+          java-version: 17
+          distribution: zulu
+          cache: maven
+        if: |
+           steps.filter.outcome == 'skipped' ||
+           steps.filter.outputs.java == 'true'
+  
+      - name: Google Java Format
+        uses: axel-op/googlejavaformat-action@v3
+        with:
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+        if: |
+           steps.filter.outcome == 'skipped' ||
+           steps.filter.outputs.java == 'true'
+
   lint-slim:
     runs-on: ubuntu-latest
     if: github.event_name != 'workflow_dispatch'
+    needs: format
 
     steps:
       - name: Checkout
@@ -27,12 +67,14 @@ jobs:
         env:
           VALIDATE_ALL_CODEBASE: false
           FILTER_REGEX_EXCLUDE: src/main/resources/vanilla_packs/.*|src/test/.*|LICENSE|CODE_OF_CONDUCT\.md
+          VALIDATE_GOOGLE_JAVA_FORMAT: false
           DEFAULT_BRANCH: main
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   lint-standard:
     runs-on: ubuntu-latest
     if: github.event_name == 'workflow_dispatch'
+    needs: format
 
     steps:
       - name: Checkout
@@ -45,5 +87,6 @@ jobs:
         uses: github/super-linter@v4
         env:
           FILTER_REGEX_EXCLUDE: 'src/main/resources/vanilla_packs/.*|src/test/.*|LICENSE|CODE_OF_CONDUCT\.md'
+          VALIDATE_GOOGLE_JAVA_FORMAT: false
           DEFAULT_BRANCH: main
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
