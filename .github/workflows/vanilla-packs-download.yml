@@ -35,9 +35,9 @@ jobs:
       - name: Download Pack
         id: download
         run: |
-          filepath=$(wget -nv --content-disposition -P ./temp $URL 2>&1 | cut -d \" -f 2)
+          filepath=$(wget -nv --content-disposition -P ./temp "$URL" 2>&1 | cut -d \" -f 2)
           echo "::set-output name=filepath::$filepath"
-          filename=$(basename $filepath)
+          filename=$(basename "$filepath")
           echo "::set-output name=filename::$filename"
 
       - name: Update Filter
@@ -56,8 +56,8 @@ jobs:
       - name: Unzip
         id: unzip
         run: |
-          rm -rf $DIR
-          unzip ${{ steps.download.outputs.filepath }} -d $DIR
+          rm -rf "$DIR"
+          unzip ${{ steps.download.outputs.filepath }} -d "$DIR"
           echo ${{ steps.download.outputs.filename }} > "$DIR/.packname"
         if: |
           steps.update.outcome == 'skipped' ||
