@@ -25,8 +25,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
-import com.google.common.io.MoreFiles;;;;;
-
+import com.google.common.io.MoreFiles;
 import com.google.common.base.MoreObjects;
 
 public final class StructureAddon implements AutoCloseable {
