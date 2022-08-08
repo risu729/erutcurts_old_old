@@ -12,7 +12,6 @@ import io.github.risu729.erutcurts.command.BehaviorCommands;
 import io.github.risu729.erutcurts.command.UtilCommands;
 import io.github.risu729.erutcurts.structure.MCExtension;
 import io.github.risu729.erutcurts.util.FileUtil;
-import io.github.risu729.erutcurts.util.SchedulerUtil;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Comparator;

@@ -31,7 +31,9 @@ import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.interactions.components.buttons.Button;
 import net.dv8tion.jda.api.requests.restaction.MessageAction;
 import com.google.common.base.Throwables;
-import java.utilfunction.UnaryOperator;
+import java.util.function.UnaryOperator;
+import net.dv8tion.jda.api.interactions.components.ItemComponent;
+import net.dv8tion.jda.api.interactions.components.ActionComponent;
 
 public final class UtilCommands {
 
@@ -175,7 +177,7 @@ public final class UtilCommands {
     final List<String> componentIDs = Arrays.stream(components).map(ActionComponent::getId).distinct().toList();
     UnaryOperator<ItemComponent> disableComponents = i -> {
       if ((i instanceof ActionComponent a) && !a.isDisabled() && componentIDs.contains(a.getId())) {
-        return a.asDiabled();
+        return a.asDisabled();
       }
       return i;
     };

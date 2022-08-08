@@ -36,7 +36,7 @@ public final class Erutcurts {
       jda =
           JDABuilder.createDefault(System.getenv().get("BOT_TOKEN"))
               .enableIntents(GatewayIntent.MESSAGE_CONTENT)
-              .setActivity(Activity.playing(Command.HELP.getFullFormCommand()))
+              .setActivity(Activity.playing(Command.HELP.getFullFormCommand().orElseThrow()))
               .addEventListeners(listener)
               .setEnableShutdownHook(
                   false) // disable shutdown hook of jda to define the order of hooks
