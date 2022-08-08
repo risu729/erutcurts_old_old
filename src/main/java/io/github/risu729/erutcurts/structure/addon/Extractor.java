@@ -28,7 +28,7 @@ final class Extractor {
     Path packDir;
     try (Stream<Path> stream =
         Files.find(
-            tempDir, Integer.MAX_VALUE, (p, attr) -> Files.isDirectory(p) && !p.equals(tempDir))) {
+            tempDir, Integer.MAX_VALUE, (p, attr) -> !p.equals(tempDir) && Files.isDirectory(p))) {
       packDir = stream.findFirst().orElseThrow();
     }
 

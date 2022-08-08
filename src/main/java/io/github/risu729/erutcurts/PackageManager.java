@@ -25,6 +25,7 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageChannel;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
+import com.google.common.base.MoreObjects;
 
 final class PackageManager {
 
@@ -152,5 +153,10 @@ final class PackageManager {
                     .setActionRows(RESTART_ACTION_ROW)
                     .mentionRepliedUser(false)
                     .complete());
+  }
+
+  @Override
+  public String toString() {
+    MoreObjects.toStringHelper().add("packageModeChannels", packageModeChannels).add("longStandbyAlertScheduler", longStandbyAlertScheduler).add("packageModeTerminationScheduler", packageModeTerminationScheduler).toString();
   }
 }

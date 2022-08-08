@@ -35,7 +35,7 @@ public final class RandomIDUtil {
   }
 
   public static Pattern getNumPattern(int length) {
-    return Pattern.compile(String.format(REGEX, "0-9", length));
+    return getPattern("0-9", length);
   }
 
   public static Pattern getAlnumPattern() {
@@ -43,7 +43,11 @@ public final class RandomIDUtil {
   }
 
   public static Pattern getAlnumPattern(int length) {
-    return Pattern.compile(String.format(REGEX, "0-9a-z", length));
+    return getPattern("0-9a-z", length);
+  }
+
+  private static Pattern getPattern(String charRange, int length) {
+    return Pattern.compile(String.format(REGEX, charRange, length));
   }
 
   private RandomIDUtil() {

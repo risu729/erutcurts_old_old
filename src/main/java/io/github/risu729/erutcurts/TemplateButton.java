@@ -29,6 +29,9 @@ public enum TemplateButton implements Button {
   DETAIL_ERROR(ButtonStyle.PRIMARY, "Detail");
 
   public static Optional<TemplateButton> fromButton(Button button) {
+    if (button instanceof TemplateButton templateButton) {
+      return Optional.of(templateButton);
+    }
     return fromID(button.getId());
   }
 
@@ -39,7 +42,7 @@ public enum TemplateButton implements Button {
   private final Button button;
 
   TemplateButton(ButtonStyle style, String label) {
-    this(style, null, label);
+    this(style, null, label); // cannnot call thist.tiString() here
   }
 
   TemplateButton(ButtonStyle style, String idOrURL, String label) {

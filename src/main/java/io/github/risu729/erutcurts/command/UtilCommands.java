@@ -90,7 +90,7 @@ public final class UtilCommands {
 
   public static void replyError(Message message, Throwable throwable) {
     Path tempDir = FileUtil.createTempDir();
-    Path stackTrace = tempDir.resolve(Path.of(STACK_TRACE_FILENAME));
+    Path stackTrace = tempDir.resolve(STACK_TRACE_FILENAME);
     try {
       Files.writeString(stackTrace, Throwables.getStackTraceAsString(throwable));
     } catch (IOException e) {
@@ -135,7 +135,7 @@ public final class UtilCommands {
     Path debugLogPath = null;
     if (doAttachFile) {
       tempDir = FileUtil.createTempDir();
-      debugLogPath = tempDir.resolve(Path.of(DEBUG_LOG_FILENAME));
+      debugLogPath = tempDir.resolve(DEBUG_LOG_FILENAME);
       try {
         Files.writeString(debugLogPath, debugLog);
       } catch (IOException e) {
@@ -144,7 +144,7 @@ public final class UtilCommands {
 
       builder.setFooter(
           String.format(
-              "This debug log might be partially omitted. See \"debug_log.txt\" for the full log.",
+              "This debug log might be partially omitted. See \"%s\" for the full log.",
               DEBUG_LOG_FILENAME));
     }
 
@@ -172,14 +172,7 @@ public final class UtilCommands {
     final List<String> componentIDs =
         Arrays.stream(components).map(ActionComponent::getId).distinct().toList();
     UnaryOperator<ItemComponent> disableComponents =
-        i -> {
-          if ((i instanceof ActionComponent a)
-              && !a.isDisabled()
-              && componentIDs.contains(a.getId())) {
-            return a.asDisabled();
-          }
-          return i;
-        };
+        i -> (i instanceof ActionComponent a) && componentIDs.contains(a.getId()) ? a.asDisabled() : i;
     List<ActionRow> newActionRows =
         message.getActionRows().stream()
             .map(ActionRow::getComponents)

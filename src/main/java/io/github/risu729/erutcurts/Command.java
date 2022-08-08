@@ -35,7 +35,6 @@ public enum Command {
   }
 
   private final Set<String> commands;
-  private Optional<String> fullFormCommand;
 
   Command(boolean doIncludeIdentifier) {
     this(doIncludeIdentifier, new String[0]);
@@ -52,7 +51,7 @@ public enum Command {
                 Arrays.stream(commands))
             .distinct()
             .map(s -> s.toLowerCase(Locale.ENGLISH))
-            .map(s -> PREFIX + s)
+            .map(PREFIX::concat)
             .collect(Collectors.toUnmodifiableSet());
   }
 
@@ -61,10 +60,6 @@ public enum Command {
   }
 
   public Optional<String> getFullFormCommand() {
-    if (fullFormCommand == null) {
-      fullFormCommand =
-          commands.stream().sorted(Comparator.comparingInt(String::length).reversed()).findFirst();
-    }
-    return fullFormCommand;
+    return commands.stream().max(Comparator.comparingInt(String::length));
   }
 }

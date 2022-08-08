@@ -66,10 +66,10 @@ public final class Attachments {
     return downloadAll(
         messages,
         directory,
-        a -> extensions.stream().anyMatch(e -> e.equalsIgnoreCase(a.getFileExtension())));
+        a -> extensions.contains(a.getFileExtension()));
   }
 
-  public static List<Path> downloadAll(
+  private static List<Path> downloadAll(
       Collection<Message> messages, Path directory, Predicate<Message.Attachment> filter) {
     return messages.stream()
         .map(Attachments::getSeparatedMessages)
