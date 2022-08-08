@@ -178,7 +178,7 @@ public final class UtilCommands {
         return a.asDiabled();
       }
       return i;
-    }
+    };
     List<ActionRow> newActionRows =
         message.getActionRows().stream()
             .map(ActionRow::getComponents)
