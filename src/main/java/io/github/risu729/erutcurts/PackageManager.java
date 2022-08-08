@@ -157,7 +157,7 @@ final class PackageManager {
 
   @Override
   public String toString() {
-    MoreObjects.toStringHelper()
+    return MoreObjects.toStringHelper(this)
         .add("packageModeChannels", packageModeChannels)
         .add("longStandbyAlertScheduler", longStandbyAlertScheduler)
         .add("packageModeTerminationScheduler", packageModeTerminationScheduler)

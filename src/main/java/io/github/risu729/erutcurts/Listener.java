@@ -216,7 +216,7 @@ final class Listener extends ListenerAdapter {
 
   @Override
   public String toString() {
-    MoreObjects.toStringHelper()
+    return MoreObjects.toStringHelper(this)
         .add("packageManager", packageManager)
         .add("structureCaches", structureCaches)
         .add("cacheDeleteScheduler", cacheDeleteScheduler)
