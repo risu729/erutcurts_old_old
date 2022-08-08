@@ -7,6 +7,7 @@
 
 package io.github.risu729.erutcurts;
 
+import com.google.common.util.concurrent.MoreExecutors;
 import io.github.risu729.erutcurts.command.AddonCommands;
 import io.github.risu729.erutcurts.command.BehaviorCommands;
 import io.github.risu729.erutcurts.command.UtilCommands;
@@ -21,6 +22,7 @@ import java.util.Optional;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageChannel;
@@ -28,8 +30,6 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.utils.TimeUtil;
-import com.google.common.util.concurrent.MoreExecutors;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
 
 final class Listener extends ListenerAdapter {
 

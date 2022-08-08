@@ -7,25 +7,24 @@
 
 package io.github.risu729.erutcurts;
 
+import com.google.common.util.concurrent.MoreExecutors;
 import java.awt.Color;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageChannel;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
-import java.util.Optional;
-import com.google.common.collect.Streams;
-import com.google.common.util.concurrent.MoreExecutors;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
-import java.util.stream.Stream;
-import java.util.function.Predicate;
 
 final class PackageManager {
 
@@ -34,7 +33,8 @@ final class PackageManager {
   private static final Duration WAIT_PACKAGE_MODE_TERMINATION = Duration.ofMinutes(1);
 
   private static final int HISTORY_LIMIT = 100;
-  private static final Predicate<Message> PACKAGE_COMMAND_FILTER = m -> Command.fromString(m.getContentRaw()).filter(c -> c == Command.PACKAGE).isPresent();
+  private static final Predicate<Message> PACKAGE_COMMAND_FILTER =
+      m -> Command.fromString(m.getContentRaw()).filter(c -> c == Command.PACKAGE).isPresent();
 
   private static final MessageEmbed LONG_STANDBY_EMBED =
       new EmbedBuilder()
@@ -131,21 +131,26 @@ final class PackageManager {
       throw new IllegalStateException(e);
     }
 
-    Optional<Message> firstPackageCommand = history.stream().filter(PACKAGE_COMMAND_FILTER).findFirst();
+    Optional<Message> firstPackageCommand =
+        history.stream().filter(PACKAGE_COMMAND_FILTER).findFirst();
     if (firstPackageCommand.isEmpty()) {
       return history;
     } else {
-      return Stream.concat(history.stream().takeWhile(Predicate.not(PACKAGE_COMMAND_FILTER)), firstPackageCommand.stream()).toList();
+      return Stream.concat(
+              history.stream().takeWhile(Predicate.not(PACKAGE_COMMAND_FILTER)),
+              firstPackageCommand.stream())
+          .toList();
     }
   }
 
   public void shutdown() {
     packageModeChannels.values().stream()
         .map(PackageModeChannel::getChannel)
-        .forEach(c -> c
-        .sendMessageEmbeds(RESTART_EMBED)
-        .setActionRows(RESTART_ACTION_ROW)
-        .mentionRepliedUser(false)
-        .complete());
+        .forEach(
+            c ->
+                c.sendMessageEmbeds(RESTART_EMBED)
+                    .setActionRows(RESTART_ACTION_ROW)
+                    .mentionRepliedUser(false)
+                    .complete());
   }
 }

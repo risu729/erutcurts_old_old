@@ -43,16 +43,15 @@ final class Generator {
     return behaviorDir;
   }
 
-  
   public static Path generateWorld(StructureAddon structureAddon, Path target) throws IOException {
     throw new UnsupportedOperationException();
   }
 
-  private static Path generateWorldDirectory(StructureAddon structureAddon, Path tempDir) throws IOException {
+  private static Path generateWorldDirectory(StructureAddon structureAddon, Path tempDir)
+      throws IOException {
     // TODO: generate level.dat, world_icon, behavior, function
     throw new UnsupportedOperationException();
   }
-  
 
   private static Path zip(Path dirToZip, Path target, MCExtension extension) throws IOException {
     Files.createDirectories(target);

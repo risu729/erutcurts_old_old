@@ -7,6 +7,7 @@
 
 package io.github.risu729.erutcurts;
 
+import com.google.common.base.Predicates;
 import io.github.risu729.erutcurts.util.RandomIDUtil;
 import java.awt.Color;
 import java.io.IOException;
@@ -33,7 +34,6 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.requests.restaction.MessageAction;
 import net.dv8tion.jda.api.utils.FileProxy;
-import com.google.common.base.Predicates;
 
 public final class Attachments {
 

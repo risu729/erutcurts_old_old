@@ -10,12 +10,9 @@ package io.github.risu729.erutcurts.util;
 import io.github.risu729.erutcurts.Erutcurts;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Collection;
 import java.util.Comparator;
-import java.util.List;
 import java.util.stream.Stream;
 
 public final class FileUtil {

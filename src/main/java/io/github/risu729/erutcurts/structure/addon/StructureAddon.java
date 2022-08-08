@@ -7,6 +7,8 @@
 
 package io.github.risu729.erutcurts.structure.addon;
 
+import com.google.common.base.MoreObjects;
+import com.google.common.io.MoreFiles;
 import io.github.risu729.erutcurts.Erutcurts;
 import io.github.risu729.erutcurts.structure.MCExtension;
 import io.github.risu729.erutcurts.util.FileUtil;
@@ -25,8 +27,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
-import com.google.common.io.MoreFiles;
-import com.google.common.base.MoreObjects;
 
 public final class StructureAddon implements AutoCloseable {
 
@@ -66,11 +66,9 @@ public final class StructureAddon implements AutoCloseable {
     return Generator.generateBehavior(this, target);
   }
 
-  
   public Path generateWorld(Path target) {
     throw new UnsupportedOperationException(); // TODO
   }
-  
 
   public String getPackName() {
     return packName;
@@ -191,9 +189,7 @@ public final class StructureAddon implements AutoCloseable {
               "extension of a structure must be " + MCExtension.MCSTRUCTURE.toString() + ": " + p);
         }
         String name =
-            p.getFileName()
-                .toString()
-                .replaceAll("\\." + MCExtension.MCSTRUCTURE + "$", "");
+            p.getFileName().toString().replaceAll("\\." + MCExtension.MCSTRUCTURE + "$", "");
         if (this.structures.containsKey(name)) {
           throw new IllegalStateException("duplicated structures: " + name);
         }
@@ -293,6 +289,11 @@ public final class StructureAddon implements AutoCloseable {
 
   @Override
   public String toString() {
-    return MoreObjects.toStringHelper(this).add("packName", packName).add("packIcon", packIcon).add("structures", structures).add("manifest", manifest).toString();
+    return MoreObjects.toStringHelper(this)
+        .add("packName", packName)
+        .add("packIcon", packIcon)
+        .add("structures", structures)
+        .add("manifest", manifest)
+        .toString();
   }
 }

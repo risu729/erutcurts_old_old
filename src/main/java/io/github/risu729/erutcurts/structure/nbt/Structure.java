@@ -11,7 +11,7 @@ final class Structure {
 
   private final int format_version;
   private final EnumMap<Axis, Integer> size = new EnumMap<>(Axis.class);
-  private final 
+  private final
 
   private static final class Coordinates {
     private final EnumMap<Axis, Integer> coordinates;

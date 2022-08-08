@@ -9,12 +9,11 @@ package io.github.risu729.erutcurts;
 
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.Set;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.stream.Stream;
+import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.EnumMap;
+import java.util.stream.Stream;
 
 public enum Command {
   DEBUG(true), // TODO: delete these
@@ -63,7 +62,8 @@ public enum Command {
 
   public Optional<String> getFullFormCommand() {
     if (fullFormCommand == null) {
-      fullFormCommand = commands.stream().sorted(Comparator.comparingInt(String::length).reversed()).findFirst();
+      fullFormCommand =
+          commands.stream().sorted(Comparator.comparingInt(String::length).reversed()).findFirst();
     }
     return fullFormCommand;
   }

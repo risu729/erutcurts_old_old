@@ -38,9 +38,7 @@ final class Extractor {
     builder.packIcon(packDir.resolve(Pack.PACK_ICON_FILE));
     try (Stream<Path> structures = Files.walk(packDir.resolve(Behavior.STRUCTURES_DIR))) {
       builder.structures(
-          structures
-              .filter(p -> MCExtension.MCSTRUCTURE.extensionEquals(p))
-              .toList());
+          structures.filter(p -> MCExtension.MCSTRUCTURE.extensionEquals(p)).toList());
     }
     StructureAddon result = builder.build();
     FileUtil.delete(tempDir);

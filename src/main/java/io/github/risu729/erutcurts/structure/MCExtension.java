@@ -7,8 +7,8 @@
 
 package io.github.risu729.erutcurts.structure;
 
-import java.nio.file.Path;
 import com.google.common.io.MoreFiles;
+import java.nio.file.Path;
 
 public enum MCExtension {
   MCADDON("mcaddon"),
