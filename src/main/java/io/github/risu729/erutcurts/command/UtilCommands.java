@@ -62,7 +62,7 @@ public final class UtilCommands {
   private static final String STACK_TRACE_FILENAME = "stacktrace";
 
   private static final String DEBUG_LOG_FILENAME = "debug_log.txt";
-  private static final int ATTACH_DEBUG_LOG_FILE_THRESHOLD = 100;
+  private static final int ATTACH_DEBUG_LOG_FILE_THRESHOLD = 1000;
 
   public static void replyHelp(Message message) {
     message
