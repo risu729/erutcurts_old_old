@@ -63,10 +63,7 @@ public final class Attachments {
 
   public static List<Path> downloadAll(
       Collection<Message> messages, Path directory, Collection<String> extensions) {
-    return downloadAll(
-        messages,
-        directory,
-        a -> extensions.contains(a.getFileExtension()));
+    return downloadAll(messages, directory, a -> extensions.contains(a.getFileExtension()));
   }
 
   private static List<Path> downloadAll(

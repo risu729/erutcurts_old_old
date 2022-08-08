@@ -7,8 +7,8 @@
 
 package io.github.risu729.erutcurts;
 
-import com.google.common.util.concurrent.MoreExecutors;
 import com.google.common.base.MoreObjects;
+import com.google.common.util.concurrent.MoreExecutors;
 import io.github.risu729.erutcurts.command.AddonCommands;
 import io.github.risu729.erutcurts.command.BehaviorCommands;
 import io.github.risu729.erutcurts.command.UtilCommands;
@@ -25,13 +25,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.utils.TimeUtil;
-import net.dv8tion.jda.api.entities.Guild;
 
 final class Listener extends ListenerAdapter {
 
@@ -66,7 +66,8 @@ final class Listener extends ListenerAdapter {
       switch (command) {
         case DEBUG -> {
           UtilCommands.replyDebugLog(message, this);
-          UtilCommands.replyDebugLog(message, message.getJDA().getGuilds().stream().map(Guild::getName).toList());
+          UtilCommands.replyDebugLog(
+              message, message.getJDA().getGuilds().stream().map(Guild::getName).toList());
         }
 
         case HELP -> UtilCommands.replyHelp(message);
@@ -215,6 +216,10 @@ final class Listener extends ListenerAdapter {
 
   @Override
   public String toString() {
-    MoreObjects.toStringHelper().add("packageManager", packageManager).add("structureCaches", structureCaches).add("cacheDeleteScheduler", cacheDeleteScheduler).toString();
+    MoreObjects.toStringHelper()
+        .add("packageManager", packageManager)
+        .add("structureCaches", structureCaches)
+        .add("cacheDeleteScheduler", cacheDeleteScheduler)
+        .toString();
   }
 }

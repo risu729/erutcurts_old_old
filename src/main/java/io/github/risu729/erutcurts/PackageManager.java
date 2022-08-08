@@ -7,6 +7,7 @@
 
 package io.github.risu729.erutcurts;
 
+import com.google.common.base.MoreObjects;
 import com.google.common.util.concurrent.MoreExecutors;
 import java.awt.Color;
 import java.time.Duration;
@@ -25,7 +26,6 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageChannel;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
-import com.google.common.base.MoreObjects;
 
 final class PackageManager {
 
@@ -157,6 +157,10 @@ final class PackageManager {
 
   @Override
   public String toString() {
-    MoreObjects.toStringHelper().add("packageModeChannels", packageModeChannels).add("longStandbyAlertScheduler", longStandbyAlertScheduler).add("packageModeTerminationScheduler", packageModeTerminationScheduler).toString();
+    MoreObjects.toStringHelper()
+        .add("packageModeChannels", packageModeChannels)
+        .add("longStandbyAlertScheduler", longStandbyAlertScheduler)
+        .add("packageModeTerminationScheduler", packageModeTerminationScheduler)
+        .toString();
   }
 }

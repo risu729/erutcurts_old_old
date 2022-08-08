@@ -172,7 +172,10 @@ public final class UtilCommands {
     final List<String> componentIDs =
         Arrays.stream(components).map(ActionComponent::getId).distinct().toList();
     UnaryOperator<ItemComponent> disableComponents =
-        i -> (i instanceof ActionComponent a) && componentIDs.contains(a.getId()) ? a.asDisabled() : i;
+        i ->
+            (i instanceof ActionComponent a) && componentIDs.contains(a.getId())
+                ? a.asDisabled()
+                : i;
     List<ActionRow> newActionRows =
         message.getActionRows().stream()
             .map(ActionRow::getComponents)
