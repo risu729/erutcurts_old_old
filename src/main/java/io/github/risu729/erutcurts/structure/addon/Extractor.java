@@ -39,7 +39,7 @@ final class Extractor {
     try (Stream<Path> structures = Files.walk(packDir.resolve(Behavior.STRUCTURES_DIR))) {
       builder.structures(
           structures
-              .filter(p -> FileUtil.isExtension(p, MCExtension.MCSTRUCTURE.toString()))
+              .filter(p -> MCExtension.MCSTRUCTURE.extensionEquals(p))
               .toList());
     }
     StructureAddon result = builder.build();

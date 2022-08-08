@@ -29,6 +29,8 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.utils.TimeUtil;
+import com.google.common.util.concurrent.MoreExecutors;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 
 final class Listener extends ListenerAdapter {
 
@@ -39,7 +41,7 @@ final class Listener extends ListenerAdapter {
   // key is the ID of sent message
   private final Map<Long, List<Path>> structureCaches = new ConcurrentHashMap<>();
   private final ScheduledExecutorService cacheDeleteScheduler =
-      SchedulerUtil.newScheduledDaemonThreadPool(5);
+      MoreExecutors.getExitingScheduledExecutorService(new ScheduledThreadPoolExecutor(5));
 
   @Override
   public void onMessageReceived(MessageReceivedEvent event) {
@@ -190,7 +192,7 @@ final class Listener extends ListenerAdapter {
             throw new UnsupportedOperationException("Continue is not yet available: " + button);
           }
           packageManager.enablePackageMode(channel, false);
-          UtilCommands.disableButtons(message, TemplateButton.CONTINUE_RESTART);
+          UtilCommands.disableComponents(message, TemplateButton.CONTINUE_RESTART);
         }
 
         case DETAIL_ERROR -> UtilCommands.replyStackTrace(message);
@@ -204,7 +206,6 @@ final class Listener extends ListenerAdapter {
   }
 
   public void shutdown() {
-    cacheDeleteScheduler.shutdownNow();
     packageManager.shutdown();
   }
 }

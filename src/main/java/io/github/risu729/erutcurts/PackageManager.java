@@ -7,7 +7,6 @@
 
 package io.github.risu729.erutcurts;
 
-import io.github.risu729.erutcurts.util.SchedulerUtil;
 import java.awt.Color;
 import java.time.Duration;
 import java.util.List;
@@ -21,6 +20,12 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageChannel;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
+import java.util.Optional;
+import com.google.common.collect.Streams;
+import com.google.common.util.concurrent.MoreExecutors;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
+import java.util.stream.Stream;
+import java.util.function.Predicate;
 
 final class PackageManager {
 
@@ -29,6 +34,7 @@ final class PackageManager {
   private static final Duration WAIT_PACKAGE_MODE_TERMINATION = Duration.ofMinutes(1);
 
   private static final int HISTORY_LIMIT = 100;
+  private static final Predicate<Message> PACKAGE_COMMAND_FILTER = m -> Command.fromString(m.getContentRaw()).filter(c -> c == Command.PACKAGE).isPresent();
 
   private static final MessageEmbed LONG_STANDBY_EMBED =
       new EmbedBuilder()
@@ -65,10 +71,10 @@ final class PackageManager {
   private final Map<Long, PackageModeChannel> packageModeChannels = new ConcurrentHashMap<>();
 
   private final ScheduledExecutorService longStandbyAlertScheduler =
-      SchedulerUtil.newScheduledDaemonThreadPool(5);
+      MoreExecutors.getExitingScheduledExecutorService(new ScheduledThreadPoolExecutor(5));
 
   private final ScheduledExecutorService packageModeTerminationScheduler =
-      SchedulerUtil.newScheduledDaemonThreadPool(1);
+      MoreExecutors.getExitingScheduledExecutorService(new ScheduledThreadPoolExecutor(1));
 
   public void enablePackageMode(MessageChannel channel, boolean isFirst) {
     disablePackageMode(channel);
@@ -112,7 +118,7 @@ final class PackageManager {
   }
 
   public List<Message> getMessagesInPackage(Message message) {
-    List<Message> history;
+    List<Message> history; // sorted starting from newest to oldest
     try {
       history =
           message
@@ -124,29 +130,22 @@ final class PackageManager {
     } catch (ExecutionException | InterruptedException e) {
       throw new IllegalStateException(e);
     }
-    int packageCommandIndex =
-        history.stream()
-            .map(Message::getContentRaw)
-            .map(Command::fromString)
-            .map(o -> o.orElse(null))
-            .toList()
-            .indexOf(Command.PACKAGE);
-    return history.subList(0, packageCommandIndex == -1 ? history.size() : packageCommandIndex + 1);
+
+    Optional<Message> firstPackageCommand = history.stream().filter(PACKAGE_COMMAND_FILTER).findFirst();
+    if (firstPackageCommand.isEmpty()) {
+      return history;
+    } else {
+      return Stream.concat(history.stream().takeWhile(Predicate.not(PACKAGE_COMMAND_FILTER)), firstPackageCommand.stream()).toList();
+    }
   }
 
   public void shutdown() {
-    longStandbyAlertScheduler.shutdownNow();
-    packageModeTerminationScheduler.shutdownNow();
     packageModeChannels.values().stream()
         .map(PackageModeChannel::getChannel)
-        .forEach(PackageManager::sendRestartAlert);
-  }
-
-  private static void sendRestartAlert(MessageChannel channel) {
-    channel
+        .forEach(c -> c
         .sendMessageEmbeds(RESTART_EMBED)
         .setActionRows(RESTART_ACTION_ROW)
         .mentionRepliedUser(false)
-        .complete();
+        .complete());
   }
 }

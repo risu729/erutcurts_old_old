@@ -33,6 +33,7 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.requests.restaction.MessageAction;
 import net.dv8tion.jda.api.utils.FileProxy;
+import com.google.common.base.Predicates;
 
 public final class Attachments {
 
@@ -43,7 +44,7 @@ public final class Attachments {
   }
 
   public static List<Path> downloadAll(Collection<Message> messages, Path directory) {
-    return downloadAll(messages, directory, a -> true);
+    return downloadAll(messages, directory, Predicates.alwaysTrue());
   }
 
   public static List<Path> downloadAll(Message message, Path directory, String... extensions) {
@@ -141,7 +142,7 @@ public final class Attachments {
       }
     }
 
-    String id = RandomIDUtil.getRandomNum();
+    String id = RandomIDUtil.getRandomAlnum();
     int messageAmount = separationIndex.size();
     List<Message> sentMessages = new ArrayList<>();
     for (int i = 0; i < messageAmount; i++) {
@@ -187,7 +188,7 @@ public final class Attachments {
   }
 
   private static Optional<String> getID(Message message) {
-    Pattern idPattern = RandomIDUtil.getNumPattern();
+    Pattern idPattern = RandomIDUtil.getAlnumPattern();
     List<String> id =
         message.getEmbeds().stream()
             .map(MessageEmbed::getFooter)
@@ -201,7 +202,7 @@ public final class Attachments {
     return switch (id.size()) {
       case 0 -> Optional.empty();
       case 1 -> Optional.of(id.get(0));
-      default -> throw new IllegalStateException("message contains several IDs: " + id);
+      default -> throw new IllegalStateException("message contains several IDs in footer: " + id);
     };
   }
 

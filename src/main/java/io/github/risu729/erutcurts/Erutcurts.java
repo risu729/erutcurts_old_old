@@ -23,7 +23,7 @@ import net.dv8tion.jda.api.requests.GatewayIntent;
 public final class Erutcurts {
 
   public static final String SERVICE_NAME = "Erutcurts";
-  public static final String VERSION = "0.8.1";
+  public static final String VERSION = "0.8.2";
   public static final Path TEMP_DIR =
       Path.of(System.getProperty("java.io.tmpdir")).resolve(Path.of(SERVICE_NAME));
   public static final OffsetDateTime LAST_RESTART = OffsetDateTime.now(ZoneOffset.UTC);

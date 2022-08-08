@@ -14,6 +14,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.entities.MessageChannel;
+import java.util.Collections;
+import com.google.common.base.MoreObjects;
+import java.util.EnumMap;
+import java.util.Collections;
 
 final class PackageModeChannel {
 
@@ -24,7 +28,7 @@ final class PackageModeChannel {
 
   private final JDA jda;
   private final long id;
-  private Map<ScheduleType, ScheduledFuture<?>> schedules = new ConcurrentHashMap<>();
+  private Map<ScheduleType, ScheduledFuture<?>> schedules = Collections.synchronizedMap(new EnumMap<>(ScheduleType.class));
 
   public PackageModeChannel(MessageChannel channel) {
     this.jda = channel.getJDA();
@@ -73,13 +77,6 @@ final class PackageModeChannel {
 
   @Override
   public String toString() {
-    var str = new StringBuilder();
-    str.append("id: ");
-    str.append(id);
-    str.append("\nchannel: ");
-    str.append(getChannel());
-    str.append("\nschedules: ");
-    str.append(schedules);
-    return str.toString();
+    return MoreObjects.toStringHelper(this).add("id", id).add("channel", getChannel()).add("schedules", schedules).toString();
   }
 }

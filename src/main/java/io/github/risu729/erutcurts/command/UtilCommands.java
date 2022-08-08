@@ -30,6 +30,8 @@ import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.interactions.components.buttons.Button;
 import net.dv8tion.jda.api.requests.restaction.MessageAction;
+import com.google.common.base.Throwables;
+import java.utilfunction.UnaryOperator;
 
 public final class UtilCommands {
 
@@ -92,11 +94,8 @@ public final class UtilCommands {
   public static void replyError(Message message, Throwable throwable) {
     Path tempDir = FileUtil.createTempDir();
     Path stackTrace = tempDir.resolve(Path.of(STACK_TRACE_FILENAME));
-    try (var sw = new StringWriter();
-        var pw = new PrintWriter(sw)) {
-      throwable.printStackTrace(pw);
-      pw.flush();
-      Files.writeString(stackTrace, sw.toString());
+    try {
+      Files.writeString(stackTrace, Throwables.getStackTraceAsString(throwable));
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
@@ -172,24 +171,19 @@ public final class UtilCommands {
     message.addReaction(Emoji.fromUnicode("U+2705")).queue(); // white heavy check mark
   }
 
-  public static void disableButtons(Message message, TemplateButton... buttons) {
-    final EnumSet<TemplateButton> targetButtons = EnumSet.noneOf(TemplateButton.class);
-    targetButtons.addAll(Arrays.asList(buttons));
+  public static void disableComponents(Message message, ActionComponent... components) {
+    final List<String> componentIDs = Arrays.stream(components).map(ActionComponent::getId).distinct().toList();
+    UnaryOperator<ItemComponent> disableComponents = i -> {
+      if ((i instanceof ActionComponent a) && !a.isDisabled() && componentIDs.contains(a.getId())) {
+        return a.asDiabled();
+      }
+      return i;
+    }
     List<ActionRow> newActionRows =
         message.getActionRows().stream()
             .map(ActionRow::getComponents)
-            .map(List::stream)
-            .map(
-                s ->
-                    s.map(
-                        component ->
-                            !(component instanceof Button button) || button.isDisabled()
-                                ? component
-                                : targetButtons.contains(
-                                        TemplateButton.fromButton(button).orElseThrow())
-                                    ? button.asDisabled()
-                                    : button))
-            .map(s -> s.collect(Collectors.collectingAndThen(Collectors.toList(), ActionRow::of)))
+            .map(l -> l.stream().map(disableComponents).toList())
+            .map(ActionRow::of)
             .toList();
     message.editMessageComponents(newActionRows).queue();
   }

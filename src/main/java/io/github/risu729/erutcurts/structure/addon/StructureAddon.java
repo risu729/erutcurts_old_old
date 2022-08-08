@@ -25,6 +25,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
+import com.google.common.io.MoreFiles;;;;;
+
+import com.google.common.base.MoreObjects;
 
 public final class StructureAddon implements AutoCloseable {
 
@@ -64,11 +67,11 @@ public final class StructureAddon implements AutoCloseable {
     return Generator.generateBehavior(this, target);
   }
 
-  /*
+  
   public Path generateWorld(Path target) {
-    return target; // TODO
+    throw new UnsupportedOperationException(); // TODO
   }
-  */
+  
 
   public String getPackName() {
     return packName;
@@ -150,7 +153,7 @@ public final class StructureAddon implements AutoCloseable {
         return this;
       }
       packIcon = packIcon.normalize();
-      if (!FileUtil.isExtension(packIcon, PACK_ICON_EXTENSIONS)) {
+      if (!PACK_ICON_EXTENSIONS.contains(MoreFiles.getFileExtension(packIcon))) {
         throw new IllegalArgumentException(
             "extension of pack_icon must be one of "
                 + PACK_ICON_EXTENSIONS.toString()
@@ -184,14 +187,14 @@ public final class StructureAddon implements AutoCloseable {
       for (var p : structures) {
         Objects.requireNonNull(p, "path of structure must not be null");
         p = p.normalize();
-        if (!FileUtil.isExtension(p, MCExtension.MCSTRUCTURE.toString())) {
+        if (!MCExtension.MCSTRUCTURE.extensionEquals(p)) {
           throw new IllegalArgumentException(
               "extension of a structure must be " + MCExtension.MCSTRUCTURE.toString() + ": " + p);
         }
         String name =
             p.getFileName()
                 .toString()
-                .replaceAll("\\." + MCExtension.MCSTRUCTURE.toString() + "$", "");
+                .replaceAll("\\." + MCExtension.MCSTRUCTURE + "$", "");
         if (this.structures.containsKey(name)) {
           throw new IllegalStateException("duplicated structures: " + name);
         }
@@ -286,25 +289,11 @@ public final class StructureAddon implements AutoCloseable {
 
   @Override
   public int hashCode() {
-    int hash = 1;
-    hash = hash * 31 + Objects.hashCode(packName);
-    hash = hash * 31 + Objects.hashCode(manifest);
-    hash = hash * 31 + Objects.hashCode(packIcon);
-    hash = hash * 31 + Objects.hashCode(structures);
-    return hash;
+    return Objects.hash(packName, manifest, packIcon, structures);
   }
 
   @Override
   public String toString() {
-    var str = new StringBuilder();
-    str.append("packName: ");
-    str.append(packName);
-    str.append("\npackIcon: ");
-    str.append(packIcon);
-    str.append("\nstructures: ");
-    str.append(structures);
-    str.append("\nmanifest:\n");
-    str.append(manifest);
-    return str.toString();
+    return MoreObjects.toStringHelper(this).add("packName", packName).add("packIcon", packIcon).add("structures", structures).add("manifest", manifest).toString();
   }
 }

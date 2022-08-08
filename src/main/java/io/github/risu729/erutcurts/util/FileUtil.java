@@ -56,18 +56,6 @@ public final class FileUtil {
     }
   }
 
-  public static boolean isExtension(Path path, String... extensions) {
-    return isExtension(path, List.of(extensions));
-  }
-
-  public static boolean isExtension(Path path, Collection<String> extensions) {
-    var fileSystem = FileSystems.getDefault();
-    return extensions.stream()
-        .map(s -> "glob:**." + s)
-        .map(fileSystem::getPathMatcher)
-        .anyMatch(m -> m.matches(path));
-  }
-
   private FileUtil() {
     throw new AssertionError();
   }

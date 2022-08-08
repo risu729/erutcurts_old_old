@@ -7,6 +7,9 @@
 
 package io.github.risu729.erutcurts.structure;
 
+import java.nio.file.Path;
+import com.google.common.io.MoreFiles;
+
 public enum MCExtension {
   MCADDON("mcaddon"),
   MCFUNCTION("mcfunction"),
@@ -24,12 +27,16 @@ public enum MCExtension {
     this.value = value;
   }
 
+  @Override
+  public String toString() {
+    return value;
+  }
+
   public String toStringWithPeriod() {
     return "." + value;
   }
 
-  @Override
-  public String toString() {
-    return value;
+  public boolean extensionEquals(Path p) {
+    return value.equals(MoreFiles.getFileExtension(p));
   }
 }

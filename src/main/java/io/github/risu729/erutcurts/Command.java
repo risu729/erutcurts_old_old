@@ -9,10 +9,12 @@ package io.github.risu729.erutcurts;
 
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.List;
+import java.util.Set;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Stream;
+import java.util.stream.Collectors;
+import java.util.EnumMap;
 
 public enum Command {
   DEBUG(true), // TODO: delete these
@@ -33,7 +35,8 @@ public enum Command {
         .findFirst();
   }
 
-  private final List<String> commands;
+  private final Set<String> commands;
+  private Optional<String> fullFormCommand;
 
   Command(boolean doIncludeIdentifier) {
     this(doIncludeIdentifier, new String[0]);
@@ -50,19 +53,18 @@ public enum Command {
                 Arrays.stream(commands))
             .distinct()
             .map(s -> s.toLowerCase(Locale.ENGLISH))
-            .sorted(Comparator.comparingInt(String::length).reversed())
             .map(s -> PREFIX + s)
-            .toList();
+            .collect(Collectors.toUnmodifiableSet());
   }
 
-  public List<String> getCommands() {
+  public Set<String> getCommands() {
     return commands;
   }
 
-  public String getFullFormCommand() {
-    if (commands.isEmpty()) {
-      throw new IllegalStateException("no command strings: " + this);
+  public Optional<String> getFullFormCommand() {
+    if (fullFormCommand == null) {
+      fullFormCommand = commands.stream().sorted(Comparator.comparingInt(String::length).reversed()).findFirst();
     }
-    return commands.get(0);
+    return fullFormCommand;
   }
 }
