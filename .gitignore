@@ -6,7 +6,8 @@ target/
 .classpath
 .project
 .breakpoints
-lib/
+src/main/java/com/
+src/main/java/io/github/risu729/mcbe/
 
 # Compiled class file
 *.class

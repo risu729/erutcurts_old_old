@@ -7,8 +7,11 @@
 
 package io.github.risu729.erutcurts;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkArgument;
+
 import com.google.common.base.Predicates;
-import io.github.risu729.erutcurts.util.RandomIDUtil;
+import io.github.risu729.erutcurts.util.RandomID;
 import java.awt.Color;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -34,10 +37,12 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.requests.restaction.MessageAction;
 import net.dv8tion.jda.api.utils.FileProxy;
+import java.util.Arrays;
 
 public final class Attachments {
 
   private static final EmbedBuilder COUNT_EMBED_BUILDER = new EmbedBuilder().setColor(Color.CYAN);
+  private static final RandomID randomID = RandomID.ALNUM;
 
   public static List<Path> downloadAll(Message message, Path directory) {
     return downloadAll(List.of(message), directory);
@@ -63,11 +68,15 @@ public final class Attachments {
 
   public static List<Path> downloadAll(
       Collection<Message> messages, Path directory, Collection<String> extensions) {
+    checkArgument(extensions.stream().allMatch(Objects::nonNull));
     return downloadAll(messages, directory, a -> extensions.contains(a.getFileExtension()));
   }
 
   private static List<Path> downloadAll(
       Collection<Message> messages, Path directory, Predicate<Message.Attachment> filter) {
+    checkNotNull(messages);
+    checkNotNull(filter);
+    
     return messages.stream()
         .map(Attachments::getSeparatedMessages)
         .flatMap(List::stream)
@@ -82,9 +91,10 @@ public final class Attachments {
   }
 
   public static List<Path> download(Collection<Message.Attachment> attachments, Path directory) {
-    if (!Files.isDirectory(directory)) {
-      throw new IllegalArgumentException("path is not a directory: " + directory);
-    }
+    checkNotNull(attachments);
+    checkNotNull(directory);
+    checkArgument(Files.isDirectory(directory));
+    
     return attachments.stream()
         .map(
             a -> {
@@ -99,17 +109,20 @@ public final class Attachments {
         .toList();
   }
 
-  public static Message replySingleFile(Message message, Path file, ActionRow actionRow) {
-    return replyFiles(message, List.of(file), actionRow).get(0);
+  public static Message replySingleFile(Message message, Path file, ActionRow... actionRows) {
+    checkNotNull(file);
+    return replyFiles(message, List.of(file), actionRows).get(0);
   }
 
-  public static List<Message> replyFiles(Message message, List<Path> files, ActionRow actionRow) {
-    if (files.isEmpty()) {
-      throw new IllegalArgumentException("files list is empty: " + files);
-    }
+  public static List<Message> replyFiles(Message message, List<Path> files, ActionRow... actionRows) {
+    checkNotNull(message);
+    checkArgument(!files.isEmpty());
+    checkArgument(files.stream().allMatch(Predicates.and(Objects::nonNull, Files::isRegularFile)));
+    checkArgument(actionRows.length > 0);
+    checkArgument(Arrays.stream(actionRows).allMatch(Objects::nonNull));
 
     final long maxFileSize = message.getJDA().getSelfUser().getAllowedFileSize();
-    List<Integer> separationIndex =
+    List<Integer> separationIndices =
         new LinkedList<>(); // indexes of until, inclusive, of each separated files
     int fileCount = 0;
     long totalFileSize = 0L;
@@ -121,71 +134,66 @@ public final class Attachments {
       } catch (IOException e) {
         throw new UncheckedIOException(e);
       }
-      if (fileSize > maxFileSize) {
-        throw new IllegalArgumentException(
-            String.format(
-                "File size exceeds the allowed size (%.2f MiB): %.2f MiB",
-                (double) maxFileSize / 1024 / 1024, (double) fileSize / 1024 / 1024));
-      }
+      checkArgument(fileSize > maxFileSize, String.format("File size exceeds the allowed size (%.2f MiB): %.2f MiB", (double) maxFileSize / 1024 / 1024, (double) fileSize / 1024 / 1024)); // TODO: upload to Google Drive and send its link
       if (fileCount + 1 > Message.MAX_FILE_AMOUNT || totalFileSize + fileSize >= maxFileSize) {
-        separationIndex.add(index);
+        separationIndices.add(index);
         fileCount = 0;
         totalFileSize = 0L;
       }
       fileCount++;
       totalFileSize += fileSize;
       if (index >= fileAmount - 1) { // finally
-        separationIndex.add(fileAmount);
+        separationIndices.add(fileAmount);
       }
     }
 
-    String id = RandomIDUtil.getRandomAlnum();
-    int messageAmount = separationIndex.size();
+    String id = randomID.get();
+    int messageAmount = separationIndices.size();
     List<Message> sentMessages = new ArrayList<>();
     for (int i = 0; i < messageAmount; i++) {
-      int fromIndex = i <= 0 ? 0 : separationIndex.get(i - 1);
-      int untilIndex = separationIndex.get(i);
+      int fromIndex = i == 0 ? 0 : separationIndices.get(i - 1);
+      int untilIndex = separationIndices.get(i);
       String count =
           fromIndex + 1 == untilIndex
               ? String.format("%d / %d", fromIndex + 1, files.size())
               : String.format("%d ~ %d / %d", fromIndex + 1, untilIndex, files.size());
       MessageAction messageAction =
-          (sentMessages.isEmpty() ? message : sentMessages.get(sentMessages.size() - 1))
+          (sentMessages.isEmpty() ? message : sentMessages.get(sentMessages.size() - 1)) // reply to previous message if exists
               .replyEmbeds(
                   new EmbedBuilder(COUNT_EMBED_BUILDER).setTitle(count).setFooter(id).build())
               .mentionRepliedUser(false);
-      if (messageAmount == 1) {
+      if (messageAmount == 1) { // clear count embed if message amount is only 1
         messageAction.setEmbeds(Collections.emptyList());
       }
-      if (i == messageAmount - 1) { // finally
-        messageAction.setActionRows(actionRow);
+      if (i == messageAmount - 1) { // add actionrows to final message
+        messageAction.setActionRows(actionRows);
       }
-      for (Path p : files.subList(fromIndex, untilIndex)) {
-        messageAction.addFile(p.toFile());
-      }
+      files.subList(fromIndex, untilIndex).stream().map(Path::toFile).forEach(messageAction::addFile);
       sentMessages.add(messageAction.complete());
     }
     return sentMessages;
   }
 
   public static List<Message> getSeparatedMessages(Message message) {
+    checkNotNull(message);
+    
     long selfUserID = message.getJDA().getSelfUser().getIdLong();
-    if (message.getAuthor().getIdLong() != selfUserID) {
+    if (message.getAuthor().getIdLong() != selfUserID) { // ignore non-self message
       return List.of(message);
     }
-    Optional<String> id = getID(message);
-    if (id.isEmpty()) {
+    Optional<String> id = getIDFromMessage(message);
+    if (id.isEmpty()) { // if message dosen't have id, which means it is not separated
       return List.of(message);
     }
     return Stream.iterate(
             message,
-            m -> m != null && m.getAuthor().getIdLong() == selfUserID && getID(m).equals(id),
+            m -> m != null && m.getAuthor().getIdLong() == selfUserID && getIDFromMessage(m).equals(id),
             m -> m.getMessageReference().resolve().complete())
         .toList();
   }
 
-  private static Optional<String> getID(Message message) {
-    Pattern idPattern = RandomIDUtil.getAlnumPattern();
+  private static Optional<String> getIDFromMessage(Message message) {
+    final Pattern idPattern = randomID.getPattern();
     List<String> id =
         message.getEmbeds().stream()
             .map(MessageEmbed::getFooter)

@@ -7,7 +7,9 @@
 
 package io.github.risu729.erutcurts;
 
-import io.github.risu729.erutcurts.util.FileUtil;
+import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkArgument;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -19,22 +21,27 @@ import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.entities.Activity;
 import net.dv8tion.jda.api.requests.GatewayIntent;
+import com.google.common.base.Preconditions;
+import com.google.common.io.MoreFiles;
+import io.github.risu729.erutcurts.util.QuietFileUtil;
 
 public final class Erutcurts {
 
   public static final String SERVICE_NAME = "Erutcurts";
-  public static final String VERSION = "0.8.3";
+  public static final String VERSION = "0.9.0";
   public static final Path TEMP_DIR =
       Path.of(System.getProperty("java.io.tmpdir")).resolve(SERVICE_NAME);
   public static final OffsetDateTime LAST_RESTART = OffsetDateTime.now(ZoneOffset.UTC);
 
   public static void main(String[] args) {
 
+    String botToken = checkNotNull(System.getenv().get("BOT_TOKEN"));
+
     JDA jda;
     var listener = new Listener();
     try {
       jda =
-          JDABuilder.createDefault(System.getenv().get("BOT_TOKEN"))
+          JDABuilder.createDefault(botToken)
               .enableIntents(GatewayIntent.MESSAGE_CONTENT)
               .setActivity(Activity.playing(Command.HELP.getFullFormCommand().orElseThrow()))
               .addEventListeners(listener)
@@ -50,11 +57,12 @@ public final class Erutcurts {
         .addShutdownHook(
             new Thread(
                 () -> {
-                  FileUtil.delete(TEMP_DIR);
                   listener.shutdown();
                   jda.shutdown();
+                  QuietFileUtil.delete(TEMP_DIR);
                 },
                 "Shutdown Hook"));
+
     try {
       Files.createDirectories(TEMP_DIR);
     } catch (IOException e) {

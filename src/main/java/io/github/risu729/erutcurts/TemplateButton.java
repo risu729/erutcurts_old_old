@@ -7,6 +7,9 @@
 
 package io.github.risu729.erutcurts;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkArgument;
+
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;
@@ -32,11 +35,11 @@ public enum TemplateButton implements Button {
     if (button instanceof TemplateButton templateButton) {
       return Optional.of(templateButton);
     }
-    return fromID(button.getId());
+    return fromID(button == null ? null : button.getId());
   }
 
   public static Optional<TemplateButton> fromID(String id) {
-    return Arrays.stream(TemplateButton.values()).filter(b -> id.equals(b.getId())).findFirst();
+    return Arrays.stream(TemplateButton.values()).filter(b -> b.getId().equals(id)).findFirst(); // put id right to avoid NPE
   }
 
   private final Button button;

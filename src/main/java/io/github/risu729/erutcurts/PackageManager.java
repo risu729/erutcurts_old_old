@@ -7,8 +7,10 @@
 
 package io.github.risu729.erutcurts;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkArgument;
+
 import com.google.common.base.MoreObjects;
-import com.google.common.util.concurrent.MoreExecutors;
 import java.awt.Color;
 import java.time.Duration;
 import java.util.List;
@@ -26,6 +28,7 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageChannel;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
+import io.github.risu729.erutcurts.util.SchedulerUtil;
 
 final class PackageManager {
 
@@ -71,13 +74,12 @@ final class PackageManager {
   // key is the ID of channel
   private final Map<Long, PackageModeChannel> packageModeChannels = new ConcurrentHashMap<>();
 
-  private final ScheduledExecutorService longStandbyAlertScheduler =
-      MoreExecutors.getExitingScheduledExecutorService(new ScheduledThreadPoolExecutor(5));
-
-  private final ScheduledExecutorService packageModeTerminationScheduler =
-      MoreExecutors.getExitingScheduledExecutorService(new ScheduledThreadPoolExecutor(1));
+  private final ScheduledExecutorService longStandbyAlertScheduler = SchedulerUtil.newExitingScheduler();
+  private final ScheduledExecutorService packageModeTerminationScheduler = SchedulerUtil.newExitingScheduler();
 
   public void enablePackageMode(MessageChannel channel, boolean isFirst) {
+    checkNotNull(channel);
+    
     disablePackageMode(channel);
     long channelID = channel.getIdLong();
     packageModeChannels.put(channelID, new PackageModeChannel(channel));
@@ -85,13 +87,12 @@ final class PackageManager {
   }
 
   public void disablePackageMode(MessageChannel channel) {
-    var packageModeChannel = packageModeChannels.remove(channel.getIdLong());
-    if (packageModeChannel != null) {
-      packageModeChannel.cancelAllSchedules();
-    }
+    checkNotNull(channel);
+    Optional.of(packageModeChannels.remove(channel.getIdLong())).ifPresent(PackageModeChannel::cancelAllSchedules);
   }
 
   public boolean isPackageMode(MessageChannel channel) {
+    checkNotNull(channel);
     return packageModeChannels.containsKey(channel.getIdLong());
   }
 
@@ -119,6 +120,8 @@ final class PackageManager {
   }
 
   public List<Message> getMessagesInPackage(Message message) {
+    checkNotNull(message);
+    
     List<Message> history; // sorted starting from newest to oldest
     try {
       history =

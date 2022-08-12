@@ -8,52 +8,32 @@
 package io.github.risu729.erutcurts.structure.nbt;
 
 import com.github.steveice10.opennbt.NBTIO;
+import com.github.steveice10.opennbt.SNBTIO;
 import com.github.steveice10.opennbt.tag.builtin.CompoundTag;
-import com.github.steveice10.opennbt.tag.builtin.IntTag;
-import com.github.steveice10.opennbt.tag.builtin.ListTag;
-import com.github.steveice10.opennbt.tag.builtin.StringTag;
-import io.github.risu729.erutcurts.command.*;
-import io.github.risu729.erutcurts.util.*;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import io.github.risu729.erutcurts.Attachments;
 import java.util.stream.Collectors;
 import net.dv8tion.jda.api.entities.Message;
+import io.github.risu729.erutcurts.util.QuietFileUtil;
 
-final class NBTTest {
+public final class NBTTest {
 
-  public static void replyNBT(Message message, Path nbt) {
-    Path cacheDir = FileUtil.createTempDir();
+  public static void replySNBT(Message message, Path nbt) {
     try {
-      // Path file = cacheDir.resolve(Path.of("NBT.txt"));
-      CompoundTag structure =
-          NBTIO.readFile(nbt.toFile(), false, true).<CompoundTag>get("structure");
-      List<String> blockName =
-          structure
-              .<CompoundTag>get("palette")
-              .<CompoundTag>get("default")
-              .<ListTag>get("block_palette")
-              .getValue()
-              .stream()
-              .map(t -> (CompoundTag) t)
-              .map(t -> t.<StringTag>get("name"))
-              .map(StringTag::getValue)
-              .toList();
-      Map<String, Long> blockCount =
-          structure.<ListTag>get("block_indices").<ListTag>get(0).getValue().stream()
-              .map(t -> (IntTag) t)
-              .map(IntTag::getValue)
-              .filter(i -> i != 0)
-              .collect(Collectors.groupingBy(blockName::get, Collectors.counting()));
-      UtilCommands.replyDebugLog(message, blockCount);
-      // SNBTIO.writeFile(, file.toFile(), true);
-      // AttachmentUtil.replySingleFile(message, file,
-      // ActionRow.of(CustomizedButton.DELETE.toButton()));
+      var path = QuietFileUtil.createTempDir().resolve("NBT.txt");
+      SNBTIO.writeFile(NBTIO.readFile(nbt.toFile(), false, true) , path.toFile(), true);
+      Attachments.replySingleFile(message, path);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
-    FileUtil.delete(cacheDir);
+  }
+
+  private NBTTest() {
+    throw new AssertionError();
   }
 }

@@ -30,24 +30,25 @@ public enum Command {
 
   public static Optional<Command> fromString(String command) {
     return Arrays.stream(Command.values())
-        .filter(c -> c.getCommands().stream().anyMatch(command::equalsIgnoreCase))
+        .filter(c -> c.getCommands().stream()
+                .anyMatch(s -> s.equalsIgnoreCase(command))) // put command right to avoid NPE
         .findFirst();
   }
 
   private final Set<String> commands;
 
-  Command(boolean doIncludeIdentifier) {
-    this(doIncludeIdentifier, new String[0]);
+  Command(boolean includesConstantName) {
+    this(includesConstantName, new String[0]);
   }
 
   Command(String... commands) {
     this(true, commands);
   }
 
-  Command(boolean doIncludeIdentifier, String... commands) {
+  Command(boolean includesConstantName, String... commands) {
     this.commands =
         Stream.concat(
-                Stream.ofNullable(doIncludeIdentifier ? this.toString().replace("_", "") : null),
+                Stream.ofNullable(includesConstantName ? this.toString().replace("_", "") : null),
                 Arrays.stream(commands))
             .distinct()
             .map(s -> s.toLowerCase(Locale.ENGLISH))

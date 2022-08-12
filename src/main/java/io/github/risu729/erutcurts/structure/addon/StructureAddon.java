@@ -7,12 +7,16 @@
 
 package io.github.risu729.erutcurts.structure.addon;
 
+import static com.google.common.base.Preconditions.checkState;
+import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkArgument;
+
 import com.google.common.base.MoreObjects;
 import com.google.common.io.MoreFiles;
 import io.github.risu729.erutcurts.Erutcurts;
 import io.github.risu729.erutcurts.structure.MCExtension;
-import io.github.risu729.erutcurts.util.FileUtil;
-import io.github.risu729.erutcurts.util.RandomIDUtil;
+import io.github.risu729.erutcurts.util.QuietFileUtil;
+import io.github.risu729.erutcurts.util.RandomID;
 import io.github.risu729.mcbe.manifest4j.Header;
 import io.github.risu729.mcbe.manifest4j.Manifest;
 import io.github.risu729.mcbe.manifest4j.Metadata;
@@ -27,6 +31,21 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
+import com.google.common.base.Predicates;
+import java.util.HashSet;
+import java.util.stream.Collectors;
+import com.google.common.collect.ImmutableSet;
+import java.util.function.UnaryOperator;
+import java.util.List;
+import java.util.Map;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSortedMap;
+import java.util.HashMap;
+import java.util.Arrays;
+import java.util.function.Function;
+import java.util.SortedMap;
+import java.util.Comparator;
+import java.util.Collections;
 
 public final class StructureAddon implements AutoCloseable {
 
@@ -38,7 +57,7 @@ public final class StructureAddon implements AutoCloseable {
 
   private static final Path DEFAULT_PACK_ICON =
       Path.of("src", "main", "resources", "default_pack_icon.png");
-
+  
   private static final Pattern DIRECTORY_NAME_REGEX =
       Pattern.compile(
           "^(?!^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$)([^\\.<>:\"/\\\\\\|\\?\\*\\x00-\\x20\\x7f][^\\.<>:\"/\\\\\\|\\?\\*\\x00-\\x1f\\x7f]{0,253}[^\\.<>:\"/\\\\\\|\\?\\*\\x00-\\x20\\x7f]|[^\\.<>:\"/\\\\\\|\\?\\*\\x00-\\x20\\x7f])$",
@@ -47,7 +66,8 @@ public final class StructureAddon implements AutoCloseable {
   private final String packName;
   private final Manifest manifest;
   private final Path packIcon;
-  private final TreeMap<String, Path> structures; // necessarry at least 1
+  // key: identifier, value: structure file copied in tempDir
+  private final SortedMap<String, Path> structures; // necessarry at least 1
   private final Path tempDir;
 
   public static StructureAddon of(Path... structures) {
@@ -64,10 +84,14 @@ public final class StructureAddon implements AutoCloseable {
 
   public Path generateBehavior(Path target) throws IOException {
     return Generator.generateBehavior(this, target);
+  }  
+
+  public Path generateBehavior(Path target, boolean isDefaultNamespaceExplicit) throws IOException {
+    return Generator.generateBehavior(this, target, isDefaultNamespaceExplicit);
   }
 
   public Path generateWorld(Path target) {
-    throw new UnsupportedOperationException(); // TODO
+    throw new UnsupportedOperationException(); // TODO: support world generation
   }
 
   public String getPackName() {
@@ -82,14 +106,20 @@ public final class StructureAddon implements AutoCloseable {
     return packIcon;
   }
 
-  @SuppressWarnings("unchecked")
-  public Collection<Path> getStructures() {
-    return ((TreeMap<String, Path>) structures.clone()).values();
+  public SortedMap<String, Path> getStructures() {
+    return structures;
+  }
+  
+  public Set<Path> getStructurePaths() {
+    return ImmutableSet.copyOf(structures.values());
   }
 
-  @SuppressWarnings("unchecked")
-  public Set<String> getStructureNames() {
-    return ((TreeMap<String, Path>) structures.clone()).keySet();
+  public Set<String> getStructureIdentifiers() {
+    return getStructureIdentifiers(true);
+  }
+
+  public Set<String> getStructureIdentifiers(boolean omitsDefaultNamespace) {
+    return omitsDefaultNamespace ? structures.keySet().stream().map(Identifiers::omitDefaultNamespace).collect(Collectors.toUnmodifiableSet()) : structures.keySet();
   }
 
   public Path getTempDir() {
@@ -103,7 +133,8 @@ public final class StructureAddon implements AutoCloseable {
     private String packName;
     private Manifest manifest;
     private Path packIcon;
-    private TreeMap<String, Path> structures; // necessarry at least 1
+    // key: identifier, value: fileDestination (doesn't copy to tempDir until build)
+    private Map<String, Path> structures = new HashMap<>(); // necessarry at least 1
 
     public Builder() {}
 
@@ -111,32 +142,30 @@ public final class StructureAddon implements AutoCloseable {
       packName(other.packName);
       manifest(other.manifest);
       packIcon(other.packIcon);
-      structures(other.structures.values());
+      structures(other.structures);
     }
 
     public Builder packName(String packName) {
-      if (packName != null && !DIRECTORY_NAME_REGEX.matcher(packName).matches()) {
-        throw new IllegalArgumentException("invalid directory name: " + packName);
-      }
+      checkNotNull(packName);
+      checkArgument(DIRECTORY_NAME_REGEX.matcher(packName).matches(), "invalid directory name: %s", packName);
       this.packName = packName;
       return this;
     }
 
     public Builder manifest(Manifest manifest) {
-      if (manifest.getModules().stream().noneMatch(m -> m.getType() == Module_.Type.DATA)) {
-        throw new IllegalArgumentException(
-            "types of modules in manifest must contain data: " + manifest);
-      }
+      checkArgument(manifest.getModules().stream().map(Module_::getType).allMatch(t -> t == Module_.Type.DATA), "types of modules in manifest must contain data: %s", manifest);
       this.manifest = manifest;
       return this;
     }
 
     public Builder manifest(String manifest) {
+      checkNotNull(manifest);
       return manifest(Manifest.fromJson(manifest));
     }
 
     public Builder manifest(Path manifest) {
-      Objects.requireNonNull(manifest);
+      checkNotNull(manifest);
+      checkArgument(Files.isRegularFile(manifest));
       try {
         return manifest(Files.readString(manifest));
       } catch (IOException e) {
@@ -149,52 +178,98 @@ public final class StructureAddon implements AutoCloseable {
         this.packIcon = null;
         return this;
       }
-      packIcon = packIcon.normalize();
-      if (!PACK_ICON_EXTENSIONS.contains(MoreFiles.getFileExtension(packIcon))) {
-        throw new IllegalArgumentException(
-            "extension of pack_icon must be one of "
-                + PACK_ICON_EXTENSIONS.toString()
-                + ": "
-                + packIcon);
-      }
+      checkArgument(Files.isRegularFile(packIcon));
+      checkArgument(PACK_ICON_EXTENSIONS.contains(MoreFiles.getFileExtension(packIcon)),  "extension of pack_icon must be one of %s: %s", PACK_ICON_EXTENSIONS, packIcon);
       this.packIcon = packIcon;
       return this;
     }
 
     public Builder structures(Path... structures) {
-      return structures(structures == null ? null : Set.of(structures));
+      checkNotNull(structures);
+      return structures(List.of(structures));
+    }
+
+    public Builder structures(String identifierNamespace, Path... structures) {
+      checkNotNull(structures);
+      return structures(identifierNamespace, List.of(structures));
+    }
+
+    public Builder structures(List<String> identifierNamespaceAndPath, Path... structures) {
+      checkNotNull(structures);
+      return structures(identifierNamespaceAndPath, List.of(structures));
     }
 
     public Builder structures(Collection<Path> structures) {
-      this.structures = null;
+      this.structures.clear();
       return addStructures(structures);
     }
 
+    public Builder structures(String identifierNamespace, Collection<Path> structures) {
+      this.structures.clear();
+      return addStructures(identifierNamespace, structures);
+    }
+
+    public Builder structures(List<String> identifierNamespaceAndPath, Collection<Path> structures) {
+      this.structures.clear();
+      return addStructures(identifierNamespaceAndPath, structures);
+    }
+    
+    public Builder structures(Map<String, Path> structures) {
+      this.structures.clear();
+      return addStructures(structures);
+    }
+
+    public Builder structures(String identifier, Path structure) {
+      this.structures.clear();
+      return addStructures(identifier, structure);
+    }
+
     public Builder addStructures(Path... structures) {
-      return addStructures(structures == null ? null : Set.of(structures));
+      checkNotNull(structures);
+      return addStructures(List.of(structures));
+    }
+
+    public Builder addStructures(String identifierNamespace, Path... structures) {
+      checkNotNull(structures);
+      return addStructures(identifierNamespace, List.of(structures));
+    }
+
+    public Builder addStructures(List<String> identifierNamespaceAndPath, Path... structures) {
+      checkNotNull(structures);
+      return addStructures(identifierNamespaceAndPath, List.of(structures));
     }
 
     public Builder addStructures(Collection<Path> structures) {
-      if (structures == null || structures.isEmpty()) {
-        return this;
-      }
-      if (this.structures == null) {
-        this.structures = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-      }
-      for (var p : structures) {
-        Objects.requireNonNull(p, "path of structure must not be null");
-        p = p.normalize();
-        if (!MCExtension.MCSTRUCTURE.extensionEquals(p)) {
-          throw new IllegalArgumentException(
-              "extension of a structure must be " + MCExtension.MCSTRUCTURE.toString() + ": " + p);
-        }
-        String name =
-            p.getFileName().toString().replaceAll("\\." + MCExtension.MCSTRUCTURE + "$", "");
-        if (this.structures.containsKey(name)) {
-          throw new IllegalStateException("duplicated structures: " + name);
-        }
-        this.structures.put(name, p);
-      }
+      return addStructures(structures, Identifiers::toIdentifier);
+    }
+
+    public Builder addStructures(String identifierNamespace, Collection<Path> structures) {
+      return addStructures(structures, p -> Identifiers.toIdentifier(identifierNamespace, p));
+    }
+
+    public Builder addStructures(List<String> identifierNamespaceAndPath, Collection<Path> structures) {
+      return addStructures(structures, p -> Identifiers.toIdentifier(identifierNamespaceAndPath, p));
+    }
+
+    private Builder addStructures(Collection<Path> structures, Function<Path, String> toIdentifierFunction) {
+      checkNotNull(structures);
+      structures.stream().collect(Collectors.collectingAndThen(Collectors.toMap(toIdentifierFunction, UnaryOperator.identity()), this::addStructures));
+      return this;
+    }
+
+    public Builder addStructures(Map<String, Path> structures) {
+      checkNotNull(structures);
+      structures.entrySet().forEach(e -> this.addStructures(e.getKey(), e.getValue()));
+      return this;
+    }
+
+    public Builder addStructures(String identifier, Path structure) {
+      checkArgument(Identifiers.isIdentifier(identifier));
+      checkNotNull(structure);
+      checkArgument(Files.isRegularFile(structure) && MCExtension.MCSTRUCTURE.extensionEquals(structure));
+
+      checkState(!this.structures.containsKey(identifier), "duplicated identifier of structure: %s", identifier);
+      this.structures.put(identifier, structure);
       return this;
     }
 
@@ -203,24 +278,26 @@ public final class StructureAddon implements AutoCloseable {
     }
   }
 
-  @SuppressWarnings("unchecked")
   private StructureAddon(Builder builder) {
-    this.tempDir = FileUtil.createTempDir();
+    this.tempDir = QuietFileUtil.createTempDir();
 
-    this.structures = (TreeMap<String, Path>) Objects.requireNonNull(builder.structures).clone();
-    this.structures.entrySet().forEach(e -> e.setValue(FileUtil.copyToDir(e.getValue(), tempDir)));
+    checkState(!builder.structures.isEmpty());
+    this.structures = builder.structures.entrySet().stream()
+      .collect(Collectors.collectingAndThen(
+        Collectors.toMap(Map.Entry::getKey, e -> QuietFileUtil.copyToDir(e.getValue(), tempDir, true), (v1, v2) -> v1, () -> new TreeMap<>(Identifiers.COMPARATOR)), 
+        Collections::unmodifiableSortedMap));
 
     String packNameTemp =
         builder.packName != null
             ? builder.packName
             : builder.manifest != null
                 ? builder.manifest.getHeader().getName()
-                : builder.structures.firstKey();
+                : Identifiers.omitDefaultNamespace(this.structures.firstKey());
     // if packNameTemp is invalid for directory name, use randomly generated one
     if (DIRECTORY_NAME_REGEX.matcher(packNameTemp).matches()) {
       this.packName = packNameTemp;
     } else {
-      this.packName = "Erutcurts" + RandomIDUtil.getRandomNum();
+      this.packName = "Erutcurts" + RandomID.NUM.get();
     }
 
     if (builder.manifest != null) {
@@ -233,25 +310,18 @@ public final class StructureAddon implements AutoCloseable {
               .build();
     } else {
       String name =
-          switch (builder.structures.size()) {
+          switch (this.structures.size()) {
             case 0 -> throw new AssertionError();
-            case 1 -> "Structure: " + structures.firstKey();
-            case 2 -> "Structures: " + structures.firstKey() + " and " + structures.lastKey();
-            default -> "Structures "
-                + structures.firstKey()
-                + " and "
-                + (structures.size() - 1)
-                + " others";
+            case 1 -> "Structure: " + this.structures.firstKey();
+            case 2 -> String.format("Structures: %s and %s", this.structures.firstKey(), this.structures.lastKey());
+            default -> String.format("Structures %s and %d others", this.structures.firstKey(), this.structures.size() - 1);
           };
       this.manifest =
           new Manifest.Builder()
               .header(
                   new Header.Builder()
                       .name(name)
-                      .description(
-                          "§lIncluded Structures§r\n"
-                              + String.join(", ", builder.structures.keySet())
-                              + "\n\nby Erutcurts")
+                      .description(String.format("§lIncluded Structures§r\n%s\n§o*Default namespace, %s, is ommited.§r\n\nby Erutcurts", String.join(", ", this.structures.keySet()), Identifiers.DEFAULT_NAMESPACE + Identifiers.DELIMITERS[0]))
                       .build())
               .modules(Module_.of(Module_.Type.DATA))
               .metadata(new Metadata.Builder().generatedWith(ERUTCURTS_GENERATED_WITH).build())
@@ -261,13 +331,13 @@ public final class StructureAddon implements AutoCloseable {
     if (builder.packIcon == null) {
       this.packIcon = DEFAULT_PACK_ICON;
     } else {
-      this.packIcon = FileUtil.copyToDir(builder.packIcon, tempDir);
+      this.packIcon = QuietFileUtil.copyToDir(builder.packIcon, tempDir);
     }
   }
 
   @Override
   public void close() {
-    FileUtil.delete(tempDir);
+    QuietFileUtil.delete(tempDir);
   }
 
   @Override

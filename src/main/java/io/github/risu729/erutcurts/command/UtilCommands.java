@@ -7,11 +7,14 @@
 
 package io.github.risu729.erutcurts.command;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkArgument;
+
 import com.google.common.base.Throwables;
 import io.github.risu729.erutcurts.Attachments;
 import io.github.risu729.erutcurts.Erutcurts;
 import io.github.risu729.erutcurts.TemplateButton;
-import io.github.risu729.erutcurts.util.FileUtil;
+import io.github.risu729.erutcurts.util.QuietFileUtil;
 import java.awt.Color;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -29,6 +32,8 @@ import net.dv8tion.jda.api.interactions.components.ActionComponent;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.interactions.components.ItemComponent;
 import net.dv8tion.jda.api.requests.restaction.MessageAction;
+import net.dv8tion.jda.api.requests.restaction.AuditableRestAction;
+import java.util.Objects;
 
 public final class UtilCommands {
 
@@ -62,9 +67,10 @@ public final class UtilCommands {
   private static final String STACK_TRACE_FILENAME = "stacktrace";
 
   private static final String DEBUG_LOG_FILENAME = "debug_log.txt";
-  private static final int ATTACH_DEBUG_LOG_FILE_THRESHOLD = 1000;
+  private static final int ATTACH_DEBUG_LOG_FILE_THRESHOLD = 100;
 
   public static void replyHelp(Message message) {
+    checkNotNull(message);
     message
         .replyEmbeds(HELP_EMBED)
         .setActionRows(HELP_ACTION_ROW)
@@ -73,6 +79,8 @@ public final class UtilCommands {
   }
 
   public static void replyInfo(Message message) {
+    checkNotNull(message);
+    
     long time = System.currentTimeMillis();
     message
         .replyEmbeds(INFO_EMBED)
@@ -89,7 +97,10 @@ public final class UtilCommands {
   }
 
   public static void replyError(Message message, Throwable throwable) {
-    Path tempDir = FileUtil.createTempDir();
+    checkNotNull(message);
+    checkNotNull(throwable);
+    
+    Path tempDir = QuietFileUtil.createTempDir();
     Path stackTrace = tempDir.resolve(STACK_TRACE_FILENAME);
     try {
       Files.writeString(stackTrace, Throwables.getStackTraceAsString(throwable));
@@ -103,16 +114,16 @@ public final class UtilCommands {
         .setActionRows(ERROR_ACTION_ROW)
         .mentionRepliedUser(false)
         .queue();
-    FileUtil.delete(tempDir);
+    QuietFileUtil.delete(tempDir);
   }
 
   public static void replyStackTrace(Message message) {
+    checkNotNull(message);
     List<Message.Attachment> attachments = message.getAttachments();
-    if (attachments.size() != 1 || !attachments.get(0).getFileName().equals(STACK_TRACE_FILENAME)) {
-      throw new IllegalArgumentException(
-          "message has several attachments or doesn't have a stacktrace attachment: " + message);
-    }
-    Path tempDir = FileUtil.createTempDir();
+    checkArgument(attachments.size() == 1);
+    checkArgument(attachments.get(0).getFileName().equals(STACK_TRACE_FILENAME));
+    
+    Path tempDir = QuietFileUtil.createTempDir();
     String stackTrace;
     try {
       stackTrace = Files.readString(Attachments.download(attachments.get(0), tempDir));
@@ -127,53 +138,54 @@ public final class UtilCommands {
   }
 
   public static void replyDebugLog(Message message, Object obj) {
-    var builder = new EmbedBuilder().setTitle("DEBUG").setColor(Color.BLACK);
+    checkNotNull(message);
+    
+    var embedBuilder = new EmbedBuilder().setTitle("DEBUG").setColor(Color.BLACK);
     String debugLog = String.valueOf(obj);
+    MessageAction messageAction = message.replyEmbeds(embedBuilder.setDescription(debugLog).build());
 
-    boolean doAttachFile = debugLog.length() > ATTACH_DEBUG_LOG_FILE_THRESHOLD;
-    Path tempDir = null;
-    Path debugLogPath = null;
-    if (doAttachFile) {
-      tempDir = FileUtil.createTempDir();
-      debugLogPath = tempDir.resolve(DEBUG_LOG_FILENAME);
+    if (debugLog.length() > ATTACH_DEBUG_LOG_FILE_THRESHOLD) {
+      Path tempDir = QuietFileUtil.createTempDir();
+      Path debugLogPath = tempDir.resolve(DEBUG_LOG_FILENAME);
       try {
         Files.writeString(debugLogPath, debugLog);
       } catch (IOException e) {
         throw new UncheckedIOException(e);
       }
+      String footer = String.format("See \"%2\" for the full log.", DEBUG_LOG_FILENAME);
+      
+      if (debugLog.length() > MessageEmbed.DESCRIPTION_MAX_LENGTH) {
+        debugLog = debugLog.substring(0, MessageEmbed.DESCRIPTION_MAX_LENGTH - 1);
+        footer = "This debug log is partially omitted. " + footer;
+      }
 
-      builder.setFooter(
-          String.format(
-              "This debug log might be partially omitted. See \"%s\" for the full log.",
-              DEBUG_LOG_FILENAME));
+      messageAction = message.replyEmbeds(embedBuilder.setDescription(debugLog).setFooter(footer).build()).addFile(debugLogPath.toFile());
+      QuietFileUtil.delete(tempDir);
     }
-
-    if (debugLog.length() > MessageEmbed.DESCRIPTION_MAX_LENGTH) {
-      debugLog = debugLog.substring(0, MessageEmbed.DESCRIPTION_MAX_LENGTH - 1);
-    }
-
-    MessageAction messageAction = message.replyEmbeds(builder.setDescription(debugLog).build());
-    if (doAttachFile) {
-      messageAction.addFile(debugLogPath.toFile());
-      FileUtil.delete(tempDir);
-    }
+    
     messageAction.setActionRows(INFO_ACTION_ROW).mentionRepliedUser(false).queue();
   }
 
   public static void deleteMessage(Message message) {
-    Attachments.getSeparatedMessages(message).forEach(m -> m.delete().queue());
+    checkNotNull(message);
+    Attachments.getSeparatedMessages(message).stream().map(Message::delete).forEach(AuditableRestAction::queue);
   }
 
   public static void reactCheckMark(Message message) {
+    checkNotNull(message);
     message.addReaction(Emoji.fromUnicode("U+2705")).queue(); // white heavy check mark
   }
 
   public static void disableComponents(Message message, ActionComponent... components) {
-    final List<String> componentIDs =
+    checkNotNull(message);
+    checkArgument(components.length > 0);
+    checkArgument(Arrays.stream(components).allMatch(Objects::nonNull));
+    
+    List<String> componentIDs =
         Arrays.stream(components).map(ActionComponent::getId).distinct().toList();
     UnaryOperator<ItemComponent> disableComponents =
         i ->
-            (i instanceof ActionComponent a) && componentIDs.contains(a.getId())
+            (i instanceof ActionComponent a) && !a.isDisabled() && componentIDs.contains(a.getId())
                 ? a.asDisabled()
                 : i;
     List<ActionRow> newActionRows =

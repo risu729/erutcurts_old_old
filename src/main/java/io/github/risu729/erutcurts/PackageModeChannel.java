@@ -7,6 +7,9 @@
 
 package io.github.risu729.erutcurts;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkArgument;
+
 import com.google.common.base.MoreObjects;
 import java.util.Arrays;
 import java.util.Collections;
@@ -43,15 +46,20 @@ final class PackageModeChannel {
   }
 
   public void setSchedule(ScheduleType type, ScheduledFuture<?> schedule) {
+    checkNotNull(type);
+    checkNotNull(schedule);
+    
     cancelSchedule(type);
     schedules.put(type, schedule);
   }
 
   public Optional<ScheduledFuture<?>> getSchedule(ScheduleType type) {
+    checkNotNull(type);
     return Optional.ofNullable(schedules.get(type));
   }
 
   public boolean cancelSchedule(ScheduleType type) {
+    checkNotNull(type);
     boolean result = getSchedule(type).map(s -> s.cancel(true)).orElse(false);
     schedules.remove(type);
     return result;

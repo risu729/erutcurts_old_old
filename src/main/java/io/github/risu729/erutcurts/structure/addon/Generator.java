@@ -9,9 +9,12 @@ package io.github.risu729.erutcurts.structure.addon;
 
 import static io.github.risu729.erutcurts.structure.addon.DirectoryConfig.Behavior;
 import static io.github.risu729.erutcurts.structure.addon.DirectoryConfig.Pack;
+import static com.google.common.base.Preconditions.checkState;
+import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkArgument;
 
 import io.github.risu729.erutcurts.structure.MCExtension;
-import io.github.risu729.erutcurts.util.FileUtil;
+import io.github.risu729.erutcurts.util.QuietFileUtil;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,27 +22,30 @@ import net.lingala.zip4j.ZipFile;
 
 final class Generator {
 
-  public static Path generateBehavior(StructureAddon structureAddon, Path target)
+  public static Path generateBehavior(StructureAddon structureAddon, Path target) throws IOException {
+    return generateBehavior(structureAddon, target, false);
+  }
+
+  public static Path generateBehavior(StructureAddon structureAddon, Path target, boolean isDefaultNamespaceExplicit)
       throws IOException {
-    Path tempDir = FileUtil.createTempDir();
-    Path packDir = generateBehaviorDirectory(structureAddon, tempDir);
+        checkNotNull(structureAddon);
+        checkNotNull(target);
+    Path tempDir = QuietFileUtil.createTempDir();
+    Path packDir = generateBehaviorDirectory(structureAddon, tempDir, isDefaultNamespaceExplicit);
     Path result = zip(packDir, target, MCExtension.MCPACK);
-    FileUtil.delete(tempDir);
+    QuietFileUtil.delete(tempDir);
     return result;
   }
 
-  private static Path generateBehaviorDirectory(StructureAddon structureAddon, Path tempDir)
+  private static Path generateBehaviorDirectory(StructureAddon structureAddon, Path tempDir, boolean isDefaultNamespaceExplicit)
       throws IOException {
-    final Path behaviorDir = Files.createDirectory(tempDir.resolve(structureAddon.getPackName()));
-    final Path structuresDir = Files.createDirectory(behaviorDir.resolve(Behavior.STRUCTURES_DIR));
+    Path behaviorDir = Files.createDirectory(tempDir.resolve(structureAddon.getPackName()));
+    Path structuresDir = Files.createDirectory(behaviorDir.resolve(Behavior.STRUCTURES_DIR));
 
     Files.writeString(
         behaviorDir.resolve(Pack.MANIFEST_FILE), structureAddon.getManifest().toJson());
     Files.copy(structureAddon.getPackIcon(), behaviorDir.resolve(Pack.PACK_ICON_FILE));
-    for (Path p : structureAddon.getStructures()) {
-      FileUtil.copyToDir(p, structuresDir);
-    }
-
+        structureAddon.getStructures().entrySet().forEach(e -> QuietFileUtil.copy(e.getValue(), structuresDir.resolve(Identifiers.toPath(e.getKey(), isDefaultNamespaceExplicit))));
     return behaviorDir;
   }
 

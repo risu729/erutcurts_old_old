@@ -7,13 +7,16 @@
 
 package io.github.risu729.erutcurts;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
+import static com.google.common.base.Preconditions.checkArgument;
+
 import com.google.common.base.MoreObjects;
-import com.google.common.util.concurrent.MoreExecutors;
 import io.github.risu729.erutcurts.command.AddonCommands;
 import io.github.risu729.erutcurts.command.BehaviorCommands;
 import io.github.risu729.erutcurts.command.UtilCommands;
 import io.github.risu729.erutcurts.structure.MCExtension;
-import io.github.risu729.erutcurts.util.FileUtil;
+import io.github.risu729.erutcurts.util.SchedulerUtil;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Comparator;
@@ -32,6 +35,12 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.utils.TimeUtil;
+import io.github.risu729.erutcurts.util.QuietFileUtil;
+import java.util.stream.Stream;
+import java.nio.file.Files;
+import io.github.risu729.erutcurts.structure.nbt.NBTTest;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 
 final class Listener extends ListenerAdapter {
 
@@ -41,8 +50,7 @@ final class Listener extends ListenerAdapter {
 
   // key is the ID of sent message
   private final Map<Long, List<Path>> structureCaches = new ConcurrentHashMap<>();
-  private final ScheduledExecutorService cacheDeleteScheduler =
-      MoreExecutors.getExitingScheduledExecutorService(new ScheduledThreadPoolExecutor(5));
+  private final ScheduledExecutorService cacheDeleteScheduler = SchedulerUtil.newExitingScheduler();
 
   @Override
   public void onMessageReceived(MessageReceivedEvent event) {
@@ -68,6 +76,15 @@ final class Listener extends ListenerAdapter {
           UtilCommands.replyDebugLog(message, this);
           UtilCommands.replyDebugLog(
               message, message.getJDA().getGuilds().stream().map(Guild::getName).toList());
+          try (Stream<Path> stream = Files.walk(Erutcurts.TEMP_DIR)) {
+            UtilCommands.replyDebugLog(message, stream.toList());
+          } catch (IOException e) {
+            throw new UncheckedIOException(e);
+          }
+        }
+
+        case NBT -> {
+          NBTTest.replySNBT(message, Attachments.downloadAll(message, QuietFileUtil.createTempDir()).get(0));
         }
 
         case HELP -> UtilCommands.replyHelp(message);
@@ -100,13 +117,11 @@ final class Listener extends ListenerAdapter {
             packageManager.disablePackageMode(channel);
           }
 
-          Path cacheDir = FileUtil.createTempDir();
+          Path cacheDir = QuietFileUtil.createTempDir();
           List<Path> structures =
               Attachments.downloadAll(targetMessages, cacheDir, MCExtension.MCSTRUCTURE.toString());
           if (structures.isEmpty()) {
-            if (command != Command.AUTO_GENERATE) {
-              throw new IllegalArgumentException("No structure files are found");
-            }
+            checkState(command == Command.AUTO_GENERATE, "No structure files are found");
             return;
           }
 
@@ -122,7 +137,7 @@ final class Listener extends ListenerAdapter {
                         m ->
                             m.getAttachments().stream()
                                 .map(Message.Attachment::getFileExtension)
-                                .anyMatch(MCExtension.MCSTRUCTURE.toString()::equalsIgnoreCase))
+                                .anyMatch(MCExtension.MCSTRUCTURE.toString()::equals))
                     .findFirst()
                     .orElseThrow();
           }
@@ -132,7 +147,7 @@ final class Listener extends ListenerAdapter {
           cacheDeleteScheduler.schedule(
               () -> {
                 structureCaches.remove(sentMessage);
-                FileUtil.delete(cacheDir);
+                QuietFileUtil.delete(cacheDir);
               },
               WAIT_CACHE_DELETION.toMinutes(),
               TimeUnit.MINUTES);
@@ -166,17 +181,17 @@ final class Listener extends ListenerAdapter {
             BehaviorCommands.replySingle(message, structureCaches.get(message.getIdLong()));
             return;
           }
-          Path cacheDir = FileUtil.createTempDir();
+          Path cacheDir = QuietFileUtil.createTempDir();
           BehaviorCommands.replySingleFromBehaviors(
               message, Attachments.downloadAll(message, cacheDir, MCExtension.MCPACK.toString()));
-          FileUtil.delete(cacheDir);
+          QuietFileUtil.delete(cacheDir);
         }
 
         case INDEX -> {
-          Path cacheDir = FileUtil.createTempDir();
+          Path cacheDir = QuietFileUtil.createTempDir();
           AddonCommands.replyIndex(
               message, Attachments.downloadAll(message, cacheDir, MCExtension.MCPACK.toString()));
-          FileUtil.delete(cacheDir);
+          QuietFileUtil.delete(cacheDir);
         }
 
         case OK, DELETE -> UtilCommands.deleteMessage(message);

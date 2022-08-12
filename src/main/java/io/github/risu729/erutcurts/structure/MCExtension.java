@@ -9,22 +9,23 @@ package io.github.risu729.erutcurts.structure;
 
 import com.google.common.io.MoreFiles;
 import java.nio.file.Path;
+import java.util.Locale;
 
 public enum MCExtension {
-  MCADDON("mcaddon"),
-  MCFUNCTION("mcfunction"),
-  MCPACK("mcpack"),
-  MCPERF("mcperf"),
-  MCSHORTCUT("mcshortcut"),
-  MCSTRUCTURE("mcstructure"),
-  MCTEMPLATE("mctemplate"),
-  MCWORLD("mcworld"),
-  NBT("nbt");
+  MCADDON,
+  MCFUNCTION,
+  MCPACK,
+  MCPERF,
+  MCSHORTCUT,
+  MCSTRUCTURE,
+  MCTEMPLATE,
+  MACWORLD,
+  NBT;
 
   private final String value;
 
-  MCExtension(String value) {
-    this.value = value;
+  MCExtension() {
+    this.value = toString().toLowerCase(Locale.ENGLISH);
   }
 
   @Override
