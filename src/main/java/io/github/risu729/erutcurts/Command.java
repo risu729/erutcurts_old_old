@@ -30,8 +30,10 @@ public enum Command {
 
   public static Optional<Command> fromString(String command) {
     return Arrays.stream(Command.values())
-        .filter(c -> c.getCommands().stream()
-                .anyMatch(s -> s.equalsIgnoreCase(command))) // put command right to avoid NPE
+        .filter(
+            c ->
+                c.getCommands().stream()
+                    .anyMatch(s -> s.equalsIgnoreCase(command))) // put command right to avoid NPE
         .findFirst();
   }
 

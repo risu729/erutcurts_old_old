@@ -7,8 +7,8 @@
 
 package io.github.risu729.erutcurts.command;
 
-import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.google.common.base.Throwables;
 import io.github.risu729.erutcurts.Attachments;
@@ -23,6 +23,7 @@ import java.nio.file.Path;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.UnaryOperator;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.Message;
@@ -31,9 +32,8 @@ import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.interactions.components.ActionComponent;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.interactions.components.ItemComponent;
-import net.dv8tion.jda.api.requests.restaction.MessageAction;
 import net.dv8tion.jda.api.requests.restaction.AuditableRestAction;
-import java.util.Objects;
+import net.dv8tion.jda.api.requests.restaction.MessageAction;
 
 public final class UtilCommands {
 
@@ -80,7 +80,7 @@ public final class UtilCommands {
 
   public static void replyInfo(Message message) {
     checkNotNull(message);
-    
+
     long time = System.currentTimeMillis();
     message
         .replyEmbeds(INFO_EMBED)
@@ -99,7 +99,7 @@ public final class UtilCommands {
   public static void replyError(Message message, Throwable throwable) {
     checkNotNull(message);
     checkNotNull(throwable);
-    
+
     Path tempDir = QuietFileUtil.createTempDir();
     Path stackTrace = tempDir.resolve(STACK_TRACE_FILENAME);
     try {
@@ -122,7 +122,7 @@ public final class UtilCommands {
     List<Message.Attachment> attachments = message.getAttachments();
     checkArgument(attachments.size() == 1);
     checkArgument(attachments.get(0).getFileName().equals(STACK_TRACE_FILENAME));
-    
+
     Path tempDir = QuietFileUtil.createTempDir();
     String stackTrace;
     try {
@@ -139,10 +139,11 @@ public final class UtilCommands {
 
   public static void replyDebugLog(Message message, Object obj) {
     checkNotNull(message);
-    
+
     var embedBuilder = new EmbedBuilder().setTitle("DEBUG").setColor(Color.BLACK);
     String debugLog = String.valueOf(obj);
-    MessageAction messageAction = message.replyEmbeds(embedBuilder.setDescription(debugLog).build());
+    MessageAction messageAction =
+        message.replyEmbeds(embedBuilder.setDescription(debugLog).build());
 
     if (debugLog.length() > ATTACH_DEBUG_LOG_FILE_THRESHOLD) {
       Path tempDir = QuietFileUtil.createTempDir();
@@ -153,22 +154,27 @@ public final class UtilCommands {
         throw new UncheckedIOException(e);
       }
       String footer = String.format("See \"%2\" for the full log.", DEBUG_LOG_FILENAME);
-      
+
       if (debugLog.length() > MessageEmbed.DESCRIPTION_MAX_LENGTH) {
         debugLog = debugLog.substring(0, MessageEmbed.DESCRIPTION_MAX_LENGTH - 1);
         footer = "This debug log is partially omitted. " + footer;
       }
 
-      messageAction = message.replyEmbeds(embedBuilder.setDescription(debugLog).setFooter(footer).build()).addFile(debugLogPath.toFile());
+      messageAction =
+          message
+              .replyEmbeds(embedBuilder.setDescription(debugLog).setFooter(footer).build())
+              .addFile(debugLogPath.toFile());
       QuietFileUtil.delete(tempDir);
     }
-    
+
     messageAction.setActionRows(INFO_ACTION_ROW).mentionRepliedUser(false).queue();
   }
 
   public static void deleteMessage(Message message) {
     checkNotNull(message);
-    Attachments.getSeparatedMessages(message).stream().map(Message::delete).forEach(AuditableRestAction::queue);
+    Attachments.getSeparatedMessages(message).stream()
+        .map(Message::delete)
+        .forEach(AuditableRestAction::queue);
   }
 
   public static void reactCheckMark(Message message) {
@@ -180,7 +186,7 @@ public final class UtilCommands {
     checkNotNull(message);
     checkArgument(components.length > 0);
     checkArgument(Arrays.stream(components).allMatch(Objects::nonNull));
-    
+
     List<String> componentIDs =
         Arrays.stream(components).map(ActionComponent::getId).distinct().toList();
     UnaryOperator<ItemComponent> disableComponents =

@@ -7,8 +7,6 @@
 
 package io.github.risu729.erutcurts;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkArgument;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -39,7 +37,9 @@ public enum TemplateButton implements Button {
   }
 
   public static Optional<TemplateButton> fromID(String id) {
-    return Arrays.stream(TemplateButton.values()).filter(b -> b.getId().equals(id)).findFirst(); // put id right to avoid NPE
+    return Arrays.stream(TemplateButton.values())
+        .filter(b -> b.getId().equals(id))
+        .findFirst(); // put id right to avoid NPE
   }
 
   private final Button button;

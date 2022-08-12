@@ -7,26 +7,25 @@
 
 package io.github.risu729.erutcurts.command;
 
-import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
+import com.google.common.base.Predicates;
 import io.github.risu729.erutcurts.Attachments;
 import io.github.risu729.erutcurts.TemplateButton;
 import io.github.risu729.erutcurts.structure.addon.StructureAddon;
 import io.github.risu729.erutcurts.util.QuietFileUtil;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
-import com.google.common.base.Predicates;
-import java.util.Objects;
-import com.google.common.io.Closer;
-import java.nio.file.Files;
 
 public final class BehaviorCommands {
 
@@ -39,8 +38,9 @@ public final class BehaviorCommands {
   public static Message replyMulti(Message message, Collection<Path> structures) {
     checkNotNull(message);
     checkArgument(!structures.isEmpty());
-    checkArgument(structures.stream().allMatch(Predicates.and(Objects::nonNull, Files::isRegularFile)));
-    
+    checkArgument(
+        structures.stream().allMatch(Predicates.and(Objects::nonNull, Files::isRegularFile)));
+
     Path tempDir = QuietFileUtil.createTempDir();
     Path packPath;
     try (var addon = StructureAddon.of(structures)) {
@@ -63,15 +63,17 @@ public final class BehaviorCommands {
     List<StructureAddon> list = new LinkedList<>();
     try {
       return packs.stream()
-          .map(p -> {
-            StructureAddon addon;
-            try {
-              addon = StructureAddon.fromBehavior(p);
-            } catch (IOException e) {
-              throw new UncheckedIOException(e);
-            }
-            list.add(addon);
-                    return addon;})
+          .map(
+              p -> {
+                StructureAddon addon;
+                try {
+                  addon = StructureAddon.fromBehavior(p);
+                } catch (IOException e) {
+                  throw new UncheckedIOException(e);
+                }
+                list.add(addon);
+                return addon;
+              })
           .map(StructureAddon::getStructurePaths)
           .flatMap(Collection::stream)
           .collect(Collectors.collectingAndThen(Collectors.toList(), l -> replySingle(message, l)));
@@ -83,8 +85,9 @@ public final class BehaviorCommands {
   public static List<Message> replySingle(Message message, Collection<Path> structures) {
     checkNotNull(message);
     checkArgument(!structures.isEmpty());
-    checkArgument(structures.stream().allMatch(Predicates.and(Objects::nonNull, Files::isRegularFile)));
-    
+    checkArgument(
+        structures.stream().allMatch(Predicates.and(Objects::nonNull, Files::isRegularFile)));
+
     Path tempDir = QuietFileUtil.createTempDir();
     List<Path> packPaths = new LinkedList<>();
     for (var p : structures) {

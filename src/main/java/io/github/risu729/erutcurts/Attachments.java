@@ -7,8 +7,8 @@
 
 package io.github.risu729.erutcurts;
 
-import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.google.common.base.Predicates;
 import io.github.risu729.erutcurts.util.RandomID;
@@ -18,6 +18,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
@@ -37,7 +38,6 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.requests.restaction.MessageAction;
 import net.dv8tion.jda.api.utils.FileProxy;
-import java.util.Arrays;
 
 public final class Attachments {
 
@@ -76,7 +76,7 @@ public final class Attachments {
       Collection<Message> messages, Path directory, Predicate<Message.Attachment> filter) {
     checkNotNull(messages);
     checkNotNull(filter);
-    
+
     return messages.stream()
         .map(Attachments::getSeparatedMessages)
         .flatMap(List::stream)
@@ -94,7 +94,7 @@ public final class Attachments {
     checkNotNull(attachments);
     checkNotNull(directory);
     checkArgument(Files.isDirectory(directory));
-    
+
     return attachments.stream()
         .map(
             a -> {
@@ -114,7 +114,8 @@ public final class Attachments {
     return replyFiles(message, List.of(file), actionRows).get(0);
   }
 
-  public static List<Message> replyFiles(Message message, List<Path> files, ActionRow... actionRows) {
+  public static List<Message> replyFiles(
+      Message message, List<Path> files, ActionRow... actionRows) {
     checkNotNull(message);
     checkArgument(!files.isEmpty());
     checkArgument(files.stream().allMatch(Predicates.and(Objects::nonNull, Files::isRegularFile)));
@@ -134,7 +135,12 @@ public final class Attachments {
       } catch (IOException e) {
         throw new UncheckedIOException(e);
       }
-      checkArgument(fileSize > maxFileSize, String.format("File size exceeds the allowed size (%.2f MiB): %.2f MiB", (double) maxFileSize / 1024 / 1024, (double) fileSize / 1024 / 1024)); // TODO: upload to Google Drive and send its link
+      checkArgument(
+          fileSize > maxFileSize,
+          String.format(
+              "File size exceeds the allowed size (%.2f MiB): %.2f MiB",
+              (double) maxFileSize / 1024 / 1024,
+              (double) fileSize / 1024 / 1024)); // TODO: upload to Google Drive and send its link
       if (fileCount + 1 > Message.MAX_FILE_AMOUNT || totalFileSize + fileSize >= maxFileSize) {
         separationIndices.add(index);
         fileCount = 0;
@@ -158,7 +164,10 @@ public final class Attachments {
               ? String.format("%d / %d", fromIndex + 1, files.size())
               : String.format("%d ~ %d / %d", fromIndex + 1, untilIndex, files.size());
       MessageAction messageAction =
-          (sentMessages.isEmpty() ? message : sentMessages.get(sentMessages.size() - 1)) // reply to previous message if exists
+          (sentMessages.isEmpty()
+                  ? message
+                  : sentMessages.get(
+                      sentMessages.size() - 1)) // reply to previous message if exists
               .replyEmbeds(
                   new EmbedBuilder(COUNT_EMBED_BUILDER).setTitle(count).setFooter(id).build())
               .mentionRepliedUser(false);
@@ -168,7 +177,9 @@ public final class Attachments {
       if (i == messageAmount - 1) { // add actionrows to final message
         messageAction.setActionRows(actionRows);
       }
-      files.subList(fromIndex, untilIndex).stream().map(Path::toFile).forEach(messageAction::addFile);
+      files.subList(fromIndex, untilIndex).stream()
+          .map(Path::toFile)
+          .forEach(messageAction::addFile);
       sentMessages.add(messageAction.complete());
     }
     return sentMessages;
@@ -176,7 +187,7 @@ public final class Attachments {
 
   public static List<Message> getSeparatedMessages(Message message) {
     checkNotNull(message);
-    
+
     long selfUserID = message.getJDA().getSelfUser().getIdLong();
     if (message.getAuthor().getIdLong() != selfUserID) { // ignore non-self message
       return List.of(message);
@@ -187,7 +198,10 @@ public final class Attachments {
     }
     return Stream.iterate(
             message,
-            m -> m != null && m.getAuthor().getIdLong() == selfUserID && getIDFromMessage(m).equals(id),
+            m ->
+                m != null
+                    && m.getAuthor().getIdLong() == selfUserID
+                    && getIDFromMessage(m).equals(id),
             m -> m.getMessageReference().resolve().complete())
         .toList();
   }

@@ -7,19 +7,17 @@
 
 package io.github.risu729.erutcurts.util;
 
-import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
+import com.google.common.io.MoreFiles;
 import io.github.risu729.erutcurts.Erutcurts;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.CopyOption;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.Comparator;
-import java.util.stream.Stream;
-import com.google.common.io.MoreFiles;
-import java.nio.file.CopyOption;
 import java.util.Arrays;
 
 public final class QuietFileUtil { // might be deleted
@@ -32,14 +30,15 @@ public final class QuietFileUtil { // might be deleted
     }
   }
 
-    public static Path copyToDir(Path source, Path targetDir, CopyOption... options) {
+  public static Path copyToDir(Path source, Path targetDir, CopyOption... options) {
     return copyToDir(source, targetDir, false, options);
-    }
+  }
 
-  public static Path copyToDir(Path source, Path targetDir, boolean usesUniqueName, CopyOption... options) {
-        checkNotNull(targetDir);
+  public static Path copyToDir(
+      Path source, Path targetDir, boolean usesUniqueName, CopyOption... options) {
+    checkNotNull(targetDir);
     checkArgument(Files.exists(targetDir) && Files.isDirectory(targetDir));
-    
+
     return copy(source, targetDir.resolve(source.getFileName()), usesUniqueName, options);
   }
 
@@ -51,7 +50,9 @@ public final class QuietFileUtil { // might be deleted
     checkNotNull(source);
     checkNotNull(target);
     checkNotNull(options);
-    checkArgument(usesUniqueName && Arrays.stream(options).noneMatch(o -> o == StandardCopyOption.REPLACE_EXISTING)); 
+    checkArgument(
+        usesUniqueName
+            && Arrays.stream(options).noneMatch(o -> o == StandardCopyOption.REPLACE_EXISTING));
 
     try {
       Files.createDirectories(target.getParent());
@@ -63,7 +64,13 @@ public final class QuietFileUtil { // might be deleted
 
   public static Path getUniqueFilename(Path path) {
     for (int i = 2; Files.exists(path); i++) {
-      path = path.getParent().resolve(MoreFiles.getNameWithoutExtension(path) + '_' + i + MoreFiles.getFileExtension(path));
+      path =
+          path.getParent()
+              .resolve(
+                  MoreFiles.getNameWithoutExtension(path)
+                      + '_'
+                      + i
+                      + MoreFiles.getFileExtension(path));
     }
     return path;
   }

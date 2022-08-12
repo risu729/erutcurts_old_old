@@ -7,21 +7,18 @@
 
 package io.github.risu729.erutcurts.util;
 
-import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkArgument;
 
+import com.google.common.util.concurrent.MoreExecutors;
+import java.time.Duration;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ThreadFactory;
-import com.google.common.util.concurrent.MoreExecutors;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
-import java.time.Duration;
 
 public final class SchedulerUtil {
 
   private static final int DEFAULT_CORE_POOL_SIZE = 1;
   private static final Duration DEFAULT_TERMINATION_TIMEOUT = Duration.ofSeconds(5);
-
 
   public static ScheduledExecutorService newExitingScheduler() {
     return newExitingScheduler(DEFAULT_CORE_POOL_SIZE, DEFAULT_TERMINATION_TIMEOUT);
@@ -35,10 +32,13 @@ public final class SchedulerUtil {
     return newExitingScheduler(DEFAULT_CORE_POOL_SIZE, terminationTimeout);
   }
 
-  public static ScheduledExecutorService newExitingScheduler(int corePoolSize, Duration terminationTimeout) {
+  public static ScheduledExecutorService newExitingScheduler(
+      int corePoolSize, Duration terminationTimeout) {
     checkArgument(corePoolSize >= 0);
     checkArgument(!terminationTimeout.isNegative());
-    return MoreExecutors.getExitingScheduledExecutorService((ScheduledThreadPoolExecutor) Executors.newScheduledThreadPool(corePoolSize), terminationTimeout);
+    return MoreExecutors.getExitingScheduledExecutorService(
+        (ScheduledThreadPoolExecutor) Executors.newScheduledThreadPool(corePoolSize),
+        terminationTimeout);
   }
 
   private SchedulerUtil() {

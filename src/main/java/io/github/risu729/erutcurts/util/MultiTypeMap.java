@@ -7,20 +7,15 @@
 
 package io.github.risu729.erutcurts.util;
 
-import static com.google.common.base.Preconditions.checkState;
-import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkArgument;
 
-import java.util.Map;
-import java.util.HashMap;
-import java.util.Objects;
-import java.util.Set;
-import java.util.List;
+import com.google.common.base.MoreObjects;
 import java.util.Collection;
 import java.util.Collections;
-import com.google.common.base.MoreObjects;
-import com.google.common.collect.Table;
-import com.google.common.collect.HashBasedTable;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 // cannot modify through keySet, values, and entrySet
@@ -43,12 +38,12 @@ public final class MultiTypeMap<K> implements Map<K, Object> {
     this.types = Set.of(types);
   }
 
-    @Override
+  @Override
   public Object get(Object key) {
     return TypedValue.value(innerMap.get(key));
   }
 
-  public <T> T get(Object key, Class<T> type) { 
+  public <T> T get(Object key, Class<T> type) {
     return type.cast(get(key));
   }
 
@@ -59,11 +54,14 @@ public final class MultiTypeMap<K> implements Map<K, Object> {
   @Override
   public Object put(K key, Object value) {
     List<Class<?>> typeList = types.stream().filter(c -> c.isInstance(value)).toList();
-    Class<?> type = switch (typeList.size()) {
-      case 0 -> throw new IllegalArgumentException("inappropriate type of value: " + value.getClass());
-      case 1 -> typeList.get(0);
-      default -> throw new IllegalArgumentException("type of value matches several types" + typeList + ": " + value.getClass());
-    };
+    Class<?> type =
+        switch (typeList.size()) {
+          case 0 -> throw new IllegalArgumentException(
+              "inappropriate type of value: " + value.getClass());
+          case 1 -> typeList.get(0);
+          default -> throw new IllegalArgumentException(
+              "type of value matches several types" + typeList + ": " + value.getClass());
+        };
     return TypedValue.value(innerMap.put(key, new TypedValue(type, value)));
   }
 
@@ -103,8 +101,9 @@ public final class MultiTypeMap<K> implements Map<K, Object> {
 
   @Override
   public boolean containsValue(Object value) {
-    return innerMap.values().stream().map(v -> v.value()) // cannot use method reference because it will be ambiguous
-    .anyMatch(v -> Objects.equals(v, value));
+    return innerMap.values().stream()
+        .map(v -> v.value()) // cannot use method reference because it will be ambiguous
+        .anyMatch(v -> Objects.equals(v, value));
   }
 
   @Override
@@ -114,8 +113,9 @@ public final class MultiTypeMap<K> implements Map<K, Object> {
 
   @Override
   public Collection<Object> values() {
-    return innerMap.values().stream().map(v -> v.value()) // cannot use method reference because it will be ambiguous
-      .collect(Collectors.toUnmodifiableList());
+    return innerMap.values().stream()
+        .map(v -> v.value()) // cannot use method reference because it will be ambiguous
+        .collect(Collectors.toUnmodifiableList());
   }
 
   @Override
@@ -124,7 +124,8 @@ public final class MultiTypeMap<K> implements Map<K, Object> {
   }
 
   private Map<K, Object> toObjectValueMap() {
-    return innerMap.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().value()));
+    return innerMap.entrySet().stream()
+        .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().value()));
   }
 
   @Override
@@ -140,8 +141,8 @@ public final class MultiTypeMap<K> implements Map<K, Object> {
   @Override
   public String toString() {
     return MoreObjects.toStringHelper(this)
-      .add("types", types)
-      .add("innerMap", innerMap)
-      .toString();
+        .add("types", types)
+        .add("innerMap", innerMap)
+        .toString();
   }
 }
