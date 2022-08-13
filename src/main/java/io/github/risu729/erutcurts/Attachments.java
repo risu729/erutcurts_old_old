@@ -13,6 +13,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import com.google.common.base.Predicates;
 import io.github.risu729.erutcurts.util.RandomID;
 import java.awt.Color;
+import java.util.LinkedList;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
