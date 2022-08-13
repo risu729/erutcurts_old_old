@@ -61,7 +61,9 @@ jobs:
         with:
           # Full git history is needed to get a proper list of changed files within `super-linter`
           fetch-depth: 0
-          ref: main
+
+      - name: Git Pull
+        run: git pull origin main
 
       - name: Super Linter Slim
         uses: github/super-linter/slim@v4
