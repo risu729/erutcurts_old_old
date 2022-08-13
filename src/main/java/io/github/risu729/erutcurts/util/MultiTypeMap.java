@@ -7,7 +7,6 @@
 
 package io.github.risu729.erutcurts.util;
 
-
 import com.google.common.base.MoreObjects;
 import java.util.Collection;
 import java.util.Collections;

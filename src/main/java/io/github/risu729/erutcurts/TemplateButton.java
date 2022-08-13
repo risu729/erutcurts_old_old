@@ -7,7 +7,6 @@
 
 package io.github.risu729.erutcurts;
 
-
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;

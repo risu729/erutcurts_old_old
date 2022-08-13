@@ -7,7 +7,6 @@
 
 package io.github.risu729.erutcurts.structure.nbt;
 
-
 import com.github.steveice10.opennbt.tag.builtin.CompoundTag;
 import io.github.risu729.erutcurts.util.MultiTypeMap;
 import java.io.IOException;
