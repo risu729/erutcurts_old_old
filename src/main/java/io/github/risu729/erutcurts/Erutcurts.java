@@ -39,7 +39,7 @@ public final class Erutcurts {
   public static final OffsetDateTime LAST_RESTART = OffsetDateTime.now(ZoneOffset.UTC);
 
   private static final Path ZIP_VANILLA_PACKS_DIR = Path.of("src", "main", "resources", "vanilla_packs");
-  private static final String[] packTypes = {"behavior", "resources"};
+  private static final String[] PACK_TYPES = {"behavior", "resources"};
 
   public static void main(String[] args) {
 
@@ -79,7 +79,7 @@ public final class Erutcurts {
 
     try (Stream<Path> stream = Files.list(ZIP_VANILLA_PACKS_DIR)) {
       List<Path> packs = stream.filter(Files::isRegularFile).filter(p -> MoreFiles.getFileExtension(p).equals("zip")).toList();
-      for (String type : packTypes) {
+      for (String type : PACK_TYPES) {
         Predicate<Path> packTypeFilter = p -> Pattern.compile(type, Pattern.CASE_INSENSITIVE).matcher(MoreFiles.getNameWithoutExtension(p)).find();
         Path packPath = packs.stream().filter(packTypeFilter).findFirst().orElseThrow();
         try (var pack = new ZipFile(packPath.toString())) {
