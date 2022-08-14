@@ -4,7 +4,9 @@ LICENSE
 CODE_OF_CONDUCT.md
 
 # GitHub configs
-.github/**
+.github/
+.github/workflows/
+.github/linters/
 
 # Test directory
 test/**
