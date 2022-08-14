@@ -4,4 +4,6 @@ LICENSE
 CODE_OF_CONDUCT.md
 
 # GitHub configs
-**.yml
+*.json
+*.png
+*.html
