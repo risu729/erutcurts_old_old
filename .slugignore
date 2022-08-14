@@ -5,7 +5,3 @@
 
 # GitHub configs
 /.github/
-
-# Test directory
-test/**
-
