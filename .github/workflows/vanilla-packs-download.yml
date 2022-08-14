@@ -50,9 +50,6 @@ jobs:
           rm -rf "$DIR/${{ matrix.type }}"
           unzip ${{ steps.download.outputs.filepath }} -d "$DIR/${{ matrix.type }}"
         id: unzip
-        if: |
-          steps.update.outcome == 'skipped' ||
-          # steps.update.outputs.pack == 'true'
 
       - run: |
           git add -N .
