@@ -1,12 +1,10 @@
 # Document files
-README.md
-LICENSE
-CODE_OF_CONDUCT.md
+/README.md
+/LICENSE
+/CODE_OF_CONDUCT.md
 
 # GitHub configs
-.github/
-.github/workflows/
-.github/linters/
+/.github/
 
 # Test directory
 test/**
