@@ -80,7 +80,7 @@ public final class Erutcurts {
     try (Stream<Path> stream = Files.list(ZIP_VANILLA_PACKS_DIR)) {
       List<Path> packs = stream.filter(Files::isRegularFile).filter(p -> MoreFiles.getFileExtension(p).equals("zip")).toList();
       for (String type : packTypes) {
-        Predicate<Path> packTypeFilter = p -> Pattern.compile(type, Pattern.CASE_INSENSITIVE).macther(MoreFiles.getNameWithoutExtension(p)).find();
+        Predicate<Path> packTypeFilter = p -> Pattern.compile(type, Pattern.CASE_INSENSITIVE).matcher(MoreFiles.getNameWithoutExtension(p)).find();
         Path packPath = packs.stream().filter(packTypeFilter).findFirst().orElseThrow();
         try (var pack = new ZipFile(packPath.toString())) {
           pack.extractAll(VANILLA_PACKS_DIR.resolve(type).toString());
