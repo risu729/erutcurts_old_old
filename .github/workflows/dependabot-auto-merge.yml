@@ -17,14 +17,12 @@ jobs:
     if: github.actor == 'dependabot[bot]'
 
     steps:
-      - name: Fetch Metadata from Dependabot PRs
-        uses: dependabot/fetch-metadata@v1
+      - uses: dependabot/fetch-metadata@v1
         id: metadata
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Enable Auto-merge
-        run: gh pr merge --auto --merge "$PR_URL"
+      - run: gh pr merge --auto --merge "$PR_URL"
         env:
           PR_URL: ${{github.event.pull_request.html_url}}
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
