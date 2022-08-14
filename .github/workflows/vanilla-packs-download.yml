@@ -52,7 +52,7 @@ jobs:
         id: unzip
         if: |
           steps.update.outcome == 'skipped' ||
-          steps.update.outputs.pack == 'true'
+          # steps.update.outputs.pack == 'true'
 
       - run: |
           git add -N .
