@@ -8,3 +8,6 @@ CODE_OF_CONDUCT.md
 
 # Test directory
 test/
+
+# Unzipped vanilla packs
+src/main/resources/vanilla_packs/*/
