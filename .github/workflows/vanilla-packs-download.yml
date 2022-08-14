@@ -36,16 +36,9 @@ jobs:
           echo "::set-output name=filepath::$filepath"
           echo "::set-output name=filename::$(basename "$filepath")"
         id: download
-
       - run: |
           rm -rf "$DIR/${{ matrix.type }}"
           unzip ${{ steps.download.outputs.filepath }} -d "$DIR/${{ matrix.type }}"
-
-      - run: |
-          git add -N .
-          git diff --exit-code
-        id: diff
-        continue-on-error: true
 
       - run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
