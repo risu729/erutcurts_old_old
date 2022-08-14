@@ -38,7 +38,6 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.utils.TimeUtil;
-import com.google.common.base.Verify;
 
 final class Listener extends ListenerAdapter {
 
@@ -113,13 +112,12 @@ final class Listener extends ListenerAdapter {
             referencedMessage.ifPresent(targetMessages::add);
 
             // when package mode is completed with generate command
-            if (isPackageMode) { 
+            if (isPackageMode) {
               targetMessages.addAll(packageManager.getMessagesInPackage(message));
               packageManager.disablePackageMode(channel);
             }
           }
 
-          
           Path cacheDir = QuietFileUtil.createTempDir();
           List<Path> structures =
               Attachments.downloadAll(targetMessages, cacheDir, MCExtension.MCSTRUCTURE.toString());
