@@ -4,6 +4,4 @@ LICENSE
 CODE_OF_CONDUCT.md
 
 # GitHub configs
-*.json
-*.png
-*.html
+src/main/resources/vanilla_packs/**.json
