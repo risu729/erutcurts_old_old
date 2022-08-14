@@ -10,6 +10,7 @@ package io.github.risu729.erutcurts.structure;
 import com.google.common.io.MoreFiles;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Arrays;
 
 public enum MCExtension {
   MCADDON,
@@ -25,7 +26,7 @@ public enum MCExtension {
   private final String value;
 
   MCExtension() {
-    this.value = toString().toLowerCase(Locale.ENGLISH);
+    this.value = name().toLowerCase(Locale.ENGLISH);
   }
 
   @Override
@@ -34,7 +35,7 @@ public enum MCExtension {
   }
 
   public String toStringWithPeriod() {
-    return "." + value;
+    return '.' + value;
   }
 
   public boolean extensionEquals(Path p) {
