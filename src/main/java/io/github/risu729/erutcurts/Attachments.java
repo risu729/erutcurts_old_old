@@ -10,6 +10,7 @@ package io.github.risu729.erutcurts;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.function.Consumer;
 import com.google.common.base.Predicates;
 import io.github.risu729.erutcurts.util.RandomID;
 import java.awt.Color;
