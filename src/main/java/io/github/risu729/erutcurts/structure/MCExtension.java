@@ -10,7 +10,6 @@ package io.github.risu729.erutcurts.structure;
 import com.google.common.io.MoreFiles;
 import java.nio.file.Path;
 import java.util.Locale;
-import java.util.Arrays;
 
 public enum MCExtension {
   MCADDON,
