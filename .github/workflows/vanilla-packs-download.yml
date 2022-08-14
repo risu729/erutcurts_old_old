@@ -37,6 +37,29 @@ jobs:
           echo "::set-output name=filename::$(basename "$filepath")"
         id: download
 
+      - uses: dorny/paths-filter@v2
+        id: update
+        with:
+          base: HEAD
+          filters: |
+            pack:
+              - "$DIR/*.zip"
+        if: github.event_name != 'workflow_dispatch'
+
+      - run: |
+          rm -rf "$DIR/${{ matrix.type }}"
+          unzip ${{ steps.download.outputs.filepath }} -d "$DIR/${{ matrix.type }}"
+        id: unzip
+        if: |
+          steps.update.outcome == 'skipped' ||
+          steps.update.outputs.pack == 'true'
+
+      - run: |
+          git add -N .
+          git diff --exit-code
+        id: diff
+        continue-on-error: true
+
       - run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
@@ -44,3 +67,4 @@ jobs:
           git add .
           git commit -m "Update ${{ steps.download.outputs.filename }}"
           git push origin main
+        if: steps.diff.outcome == 'failure'
