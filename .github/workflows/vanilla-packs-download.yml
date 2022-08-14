@@ -34,8 +34,8 @@ jobs:
       - run: |
           filepath=$(wget -nv --content-disposition -P "$DIR" "$URL" 2>&1 | cut -d \" -f 2)          
           rm -rf "$DIR/${{ matrix.type }}"
-          unzip filepath -d "$DIR/${{ matrix.type }}"
-          echo "::set-output name=filename::$(basename "$filepath")"
+          unzip "$filepath" -d "$DIR/${{ matrix.type }}"
+          echo "::set-output name=filename::$(basename $filepath)"
         id: download
 
       - run: |
