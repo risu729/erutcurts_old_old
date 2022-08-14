@@ -4,6 +4,4 @@ LICENSE
 CODE_OF_CONDUCT.md
 
 # GitHub configs
-.github/
-.github/workflows/
-.github/linters/
+*.yml
