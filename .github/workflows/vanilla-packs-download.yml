@@ -26,53 +26,41 @@ jobs:
         type: [behavior, resource]
     env:
       URL: "https://aka.ms/${{ matrix.type }}packtemplate"
-      DIR: "src/main/resources/vanilla_packs/${{ matrix.type }}"
+      DIR: "src/main/resources/vanilla_packs"
     
     steps:
-      - name: Checkout
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v3
 
-      - name: Download Pack
-        id: download
-        run: |
-          filepath=$(wget -nv --content-disposition -P ./temp "$URL" 2>&1 | cut -d \" -f 2)
+      - run: |
+          filepath=$(wget -nv --content-disposition -P "$DIR" "$URL" 2>&1 | cut -d \" -f 2)
           echo "::set-output name=filepath::$filepath"
-          filename=$(basename "$filepath")
-          echo "::set-output name=filename::$filename"
+          echo "::set-output name=filename::$(basename "$filepath")"
+        id: download
 
-      - name: Update Filter
+      - uses: dorny/paths-filter@v2
         id: update
-        run: |
-          if [ -e "$DIR/.packname" ]; then
-            local=$(cat "$DIR/.packname")
-          fi
-          if [ "$local" = "${{ steps.download.outputs.filename }}" ]; then
-            echo "::set-output name=update::false"
-          else
-            echo "::set-output name=update::true"
-          fi
+        with:
+          filters: |
+            pack:
+              - "$DIR/*.zip"
         if: github.event_name != 'workflow_dispatch'
 
-      - name: Unzip
+      - run: |
+          rm -rf "$DIR/${{ matrix.type }}"
+          unzip ${{ steps.download.outputs.filepath }} -d "$DIR/${{ matrix.type }}"
         id: unzip
-        run: |
-          rm -rf "$DIR"
-          unzip ${{ steps.download.outputs.filepath }} -d "$DIR"
-          echo ${{ steps.download.outputs.filename }} > "$DIR/.packname"
         if: |
           steps.update.outcome == 'skipped' ||
-          steps.update.outputs.update == 'true'
+          steps.update.outputs.pack == 'true'
 
-      - name: Diff Filter
-        id: diff
-        run: |
+      - run: |
           git add -N .
           git diff --exit-code
+        id: diff
         if: steps.unzip.outcome != 'skipped'
         continue-on-error: true
 
-      - name: Push
-        run: |
+      - run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git pull origin main
