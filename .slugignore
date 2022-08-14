@@ -4,10 +4,10 @@ LICENSE
 CODE_OF_CONDUCT.md
 
 # GitHub configs
-.github/
+.github/**
 
 # Test directory
-test/
+test/**
 
 # Unzipped vanilla packs
-src/main/resources/vanilla_packs/*/
+src/main/resources/vanilla_packs/*/**
