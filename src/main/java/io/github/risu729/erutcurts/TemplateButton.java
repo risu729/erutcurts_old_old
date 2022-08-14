@@ -37,18 +37,19 @@ public enum TemplateButton implements Button {
 
   public static Optional<TemplateButton> fromID(String id) {
     return Arrays.stream(TemplateButton.values())
-        .filter(b -> b.getId().equals(id))
-        .findFirst(); // put id right to avoid NPE
+        .filter(b -> b.getStyle() != ButtonStyle.LINK)
+        .filter(b -> b.getId().equals(id)) // put id right to avoid NPE
+        .findFirst();
   }
 
   private final Button button;
 
   TemplateButton(ButtonStyle style, String label) {
-    this(style, null, label); // cannnot call thist.tiString() here
+    this(style, null, label); // cannnot call this.name() here
   }
 
   TemplateButton(ButtonStyle style, String idOrURL, String label) {
-    button = Button.of(style, Objects.requireNonNullElseGet(idOrURL, this::toString), label);
+    button = Button.of(style, Objects.requireNonNullElseGet(idOrURL, this::name), label);
   }
 
   @Override

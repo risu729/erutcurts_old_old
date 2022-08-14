@@ -42,7 +42,7 @@ import net.dv8tion.jda.api.utils.FileProxy;
 public final class Attachments {
 
   private static final EmbedBuilder COUNT_EMBED_BUILDER = new EmbedBuilder().setColor(Color.CYAN);
-  private static final RandomID randomID = RandomID.ALNUM;
+  private static final RandomID RANDOM_ID = RandomID.ALNUM;
 
   public static List<Path> downloadAll(Message message, Path directory) {
     return downloadAll(List.of(message), directory);
@@ -153,7 +153,7 @@ public final class Attachments {
       }
     }
 
-    String id = randomID.get();
+    String id = RANDOM_ID.get();
     int messageAmount = separationIndices.size();
     List<Message> sentMessages = new ArrayList<>();
     for (int i = 0; i < messageAmount; i++) {
@@ -207,7 +207,7 @@ public final class Attachments {
   }
 
   private static Optional<String> getIDFromMessage(Message message) {
-    final Pattern idPattern = randomID.getPattern();
+    final Pattern idPattern = RANDOM_ID.getPattern();
     List<String> id =
         message.getEmbeds().stream()
             .map(MessageEmbed::getFooter)

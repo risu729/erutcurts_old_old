@@ -38,6 +38,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.utils.TimeUtil;
+import com.google.common.base.Verify;
 
 final class Listener extends ListenerAdapter {
 
@@ -57,7 +58,8 @@ final class Listener extends ListenerAdapter {
     final boolean isPackageMode = packageManager.isPackageMode(event.getChannel());
 
     // ignore self messages
-    if (message.getAuthor().getIdLong() == message.getJDA().getSelfUser().getIdLong()) {
+    long selfUserID = message.getJDA().getSelfUser().getIdLong();
+    if (message.getAuthor().getIdLong() == selfUserID) {
       return;
     }
 
@@ -104,17 +106,20 @@ final class Listener extends ListenerAdapter {
               new TreeSet<>(Comparator.comparing(Message::getTimeCreated));
           targetMessages.add(message);
 
-          // add a referenced message
-          Message referencedMessage = message.getReferencedMessage();
-          if (referencedMessage != null) {
-            targetMessages.add(referencedMessage);
+          Optional<Message> referencedMessage = Optional.empty();
+          if (command != Command.AUTO_GENERATE) {
+            // add a referenced message
+            referencedMessage = Optional.ofNullable(message.getReferencedMessage());
+            referencedMessage.ifPresent(targetMessages::add);
+
+            // when package mode is completed with generate command
+            if (isPackageMode) { 
+              targetMessages.addAll(packageManager.getMessagesInPackage(message));
+              packageManager.disablePackageMode(channel);
+            }
           }
 
-          if (isPackageMode) {
-            targetMessages.addAll(packageManager.getMessagesInPackage(message));
-            packageManager.disablePackageMode(channel);
-          }
-
+          
           Path cacheDir = QuietFileUtil.createTempDir();
           List<Path> structures =
               Attachments.downloadAll(targetMessages, cacheDir, MCExtension.MCSTRUCTURE.toString());
@@ -124,13 +129,13 @@ final class Listener extends ListenerAdapter {
           }
 
           Message reference;
-          if (!isPackageMode && referencedMessage == null) {
+          if (!isPackageMode && referencedMessage.isEmpty()) {
             reference = message;
           } else {
             // reply to the first message contains structures in target messages
             reference =
                 targetMessages.stream()
-                    .filter(m -> !m.getAuthor().isBot())
+                    .filter(m -> m.getAuthor().getIdLong() != selfUserID)
                     .filter(
                         m ->
                             m.getAttachments().stream()

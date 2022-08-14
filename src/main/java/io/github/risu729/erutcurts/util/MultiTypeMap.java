@@ -23,7 +23,7 @@ public final class MultiTypeMap<K> implements Map<K, Object> {
   private final Set<Class<?>> types;
   private final Map<K, TypedValue> innerMap = new HashMap<>(); // used for keySet, values, entrySet
 
-  private static record TypedValue(Class<?> type, Object value) {
+  private record TypedValue(Class<?> type, Object value) {
     public static Class<?> type(TypedValue typedValue) {
       return typedValue == null ? null : typedValue.type();
     }

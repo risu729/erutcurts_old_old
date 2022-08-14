@@ -50,7 +50,7 @@ public enum Command {
   Command(boolean includesConstantName, String... commands) {
     this.commands =
         Stream.concat(
-                Stream.ofNullable(includesConstantName ? this.toString().replace("_", "") : null),
+                Stream.ofNullable(includesConstantName ? this.name().replaceAll("_", "") : null),
                 Arrays.stream(commands))
             .distinct()
             .map(s -> s.toLowerCase(Locale.ENGLISH))

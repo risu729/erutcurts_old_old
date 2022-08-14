@@ -21,18 +21,29 @@ import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.entities.Activity;
 import net.dv8tion.jda.api.requests.GatewayIntent;
+import net.lingala.zip4j.ZipFile;
+import java.util.stream.Stream;
+import com.google.common.io.MoreFiles;
+import java.util.List;
+import java.util.regex.Pattern;
+import java.util.function.Predicate;
+import com.google.common.base.Predicates;
 
 public final class Erutcurts {
 
   public static final String SERVICE_NAME = "Erutcurts";
-  public static final String VERSION = "0.9.0";
+  public static final String VERSION = "0.9.1";
   public static final Path TEMP_DIR =
       Path.of(System.getProperty("java.io.tmpdir")).resolve(SERVICE_NAME);
+  public static final Path VANILLA_PACKS_DIR = TEMP_DIR.resolve("vanilla_packs");
   public static final OffsetDateTime LAST_RESTART = OffsetDateTime.now(ZoneOffset.UTC);
+
+  private static final Path ZIP_VANILLA_PACKS_DIR = Path.of("src", "main", "resources", "vanilla_packs");
+  private static final String[] packTypes = {"behavior", "resources"};
 
   public static void main(String[] args) {
 
-    String botToken = checkNotNull(System.getenv().get("BOT_TOKEN"));
+    String botToken = checkNotNull(System.getenv().get("DISCORD_TOKEN"));
 
     JDA jda;
     var listener = new Listener();
@@ -65,6 +76,22 @@ public final class Erutcurts {
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
+
+    try (Stream<Path> stream = Files.list(ZIP_VANILLA_PACKS_DIR)) {
+      List<Path> packs = stream.filter(Files::isRegularFile).filter(p -> MoreFiles.getFileExtension(p).equals("zip")).toList();
+      for (String type : packTypes) {
+        Predicate<Path> packTypeFilter = Predicates.compose(
+          (com.google.common.base.Predicate<String>) Pattern.compile(type, Pattern.CASE_INSENSITIVE).asPredicate(), // Predicates.compose requires Guava's Predicate which extends Java's Predicate, so downcast is needed
+          MoreFiles::getNameWithoutExtension);
+        Path packPath = packs.stream().filter(packTypeFilter).findFirst().orElseThrow();
+        try (var pack = new ZipFile(packPath.toString())) {
+          pack.extractAll(VANILLA_PACKS_DIR.resolve(type).toString());
+        }
+      }
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+
   }
 
   private Erutcurts() {

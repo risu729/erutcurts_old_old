@@ -25,7 +25,7 @@ public record Structure(
     Map<Coordinate, CompoundTag> blockPositionData,
     Coordinate structureWorldOrigin) {
 
-  public static record Coordinate(int x, int y, int z) implements Comparable<Coordinate> {
+  public record Coordinate(int x, int y, int z) implements Comparable<Coordinate> {
     private static final Comparator<Coordinate> COMPARATOR =
         Comparator.comparingInt(Coordinate::x)
             .thenComparingInt(Coordinate::y)
@@ -45,11 +45,11 @@ public record Structure(
     }
   }
 
-  public static record Layer(Block primary, Block secondary) {}
+  public record Layer(Block primary, Block secondary) {}
 
-  public static record Block(String name, MultiTypeMap<String> states, int[] version) {}
+  public record Block(String name, MultiTypeMap<String> states, int[] version) {}
 
-  public static Structure fromNBT(Path path) throws IOException {
+  public Structure fromNBT(Path path) throws IOException {
     return Decoder.fromNBT(path);
   }
 }

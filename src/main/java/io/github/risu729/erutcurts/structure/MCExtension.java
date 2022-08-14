@@ -7,6 +7,8 @@
 
 package io.github.risu729.erutcurts.structure;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import com.google.common.io.MoreFiles;
 import java.nio.file.Path;
 import java.util.Locale;
@@ -38,6 +40,7 @@ public enum MCExtension {
   }
 
   public boolean extensionEquals(Path p) {
+    checkNotNull(p);
     return value.equals(MoreFiles.getFileExtension(p));
   }
 }
