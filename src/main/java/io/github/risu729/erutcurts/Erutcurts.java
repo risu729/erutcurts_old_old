@@ -80,9 +80,7 @@ public final class Erutcurts {
     try (Stream<Path> stream = Files.list(ZIP_VANILLA_PACKS_DIR)) {
       List<Path> packs = stream.filter(Files::isRegularFile).filter(p -> MoreFiles.getFileExtension(p).equals("zip")).toList();
       for (String type : packTypes) {
-        Predicate<Path> packTypeFilter = Predicates.compose(
-          (com.google.common.base.Predicate<String>) Pattern.compile(type, Pattern.CASE_INSENSITIVE).asPredicate(), // Predicates.compose requires Guava's Predicate which extends Java's Predicate, so downcast is needed
-          MoreFiles::getNameWithoutExtension);
+        Predicate<Path> packTypeFilter = p -> Pattern.compile(type, Pattern.CASE_INSENSITIVE).macther(MoreFiles.getNameWithoutExtension(p)).find();
         Path packPath = packs.stream().filter(packTypeFilter).findFirst().orElseThrow();
         try (var pack = new ZipFile(packPath.toString())) {
           pack.extractAll(VANILLA_PACKS_DIR.resolve(type).toString());
