@@ -115,13 +115,13 @@ final class Identifiers {
     if (!isDefaultNamespaceExplicit && elements.get(0).equals(DEFAULT_NAMESPACE)) {
       elements.remove(0);
     }
-    int size = elements.size();
+    int lastIndex = elements.size() - 1;
     elements.set(
-        size - 1,
-        elements.get(size) + MCExtension.MCSTRUCTURE.toStringWithPeriod()); // add extension to last
+        lastIndex,
+        elements.get(lastIndex) + MCExtension.MCSTRUCTURE.toStringWithPeriod()); // add extension to last
     return size == 1
         ? Path.of(elements.get(0))
-        : Path.of(elements.get(0), elements.subList(1, size).toArray(String[]::new));
+        : Path.of(elements.get(0), elements.subList(1, lastIndex).toArray(String[]::new));
   }
 
   public static boolean isDefaultNamespace(String identifier) {

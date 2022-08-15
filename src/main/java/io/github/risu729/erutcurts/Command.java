@@ -29,11 +29,14 @@ public enum Command {
   private static final String PREFIX = "..";
 
   public static Optional<Command> fromString(String command) {
+    if (command != null && command.startsWith(PREFIX)) {
+      return Optional.empty();
+    }
     return Arrays.stream(Command.values())
         .filter(
             c ->
                 c.getCommands().stream()
-                    .anyMatch(s -> s.equalsIgnoreCase(command))) // put command right to avoid NPE
+                    .anyMatch(s -> s.equalsIgnoreCase(command)))
         .findFirst();
   }
 
