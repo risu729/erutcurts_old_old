@@ -33,10 +33,7 @@ public enum Command {
       return Optional.empty();
     }
     return Arrays.stream(Command.values())
-        .filter(
-            c ->
-                c.getCommands().stream()
-                    .anyMatch(s -> s.equalsIgnoreCase(command)))
+        .filter(c -> c.getCommands().stream().anyMatch(s -> s.equalsIgnoreCase(command)))
         .findFirst();
   }
 

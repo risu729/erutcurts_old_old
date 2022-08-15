@@ -118,7 +118,8 @@ final class Identifiers {
     int lastIndex = elements.size() - 1;
     elements.set(
         lastIndex,
-        elements.get(lastIndex) + MCExtension.MCSTRUCTURE.toStringWithPeriod()); // add extension to last
+        elements.get(lastIndex)
+            + MCExtension.MCSTRUCTURE.toStringWithPeriod()); // add extension to last
     return size == 1
         ? Path.of(elements.get(0))
         : Path.of(elements.get(0), elements.subList(1, lastIndex).toArray(String[]::new));
