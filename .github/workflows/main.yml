@@ -7,6 +7,12 @@ on:
   schedule:
     - cron: '00 22 * * SUN'
   workflow_dispatch:
+    inputs:
+      message:
+        description: Commit Message
+        required: true
+        default: Manual Sync
+        type: string
   
 defaults:
   run:
