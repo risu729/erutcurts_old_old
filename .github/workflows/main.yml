@@ -94,14 +94,19 @@ jobs:
 
       - uses: github/codeql-action/analyze@v2
 
-  deploy:
+  clone:
     runs-on: ubuntu-latest
     
     needs: [format, analyze]
-    
-    environment:
-      name: erutcurts
-      url: https://erutcurts.herokuapp.com
+
+    if: |
+        ${{ !failure() }} &&
+        github.ref_name == 'main' &&
+        ( github.event_name == 'push' ||
+        github.event_name == 'workflow_dispatch' )
+
+    outputs:
+      diff: ${{ steps.diff.outcome == 'failure' }}
 
     steps:
       - uses: actions/checkout@v3
@@ -110,6 +115,7 @@ jobs:
           git pull origin main
           git checkout -B deploy
           cp -f .github/workflows/resources/deploy_gitignore .gitignore
+          git clean -dXf
 
       - run: |
           git add -N .
@@ -124,12 +130,27 @@ jobs:
           git commit -m "${{ github.event.head_commit.message }}"
           git push origin deploy
         if: steps.diff.outcome == 'failure'
+
+  deploy:
+    runs-on: ubuntu-latest
+
+    environment:
+      name: erutcurts
+
+    needs: clone
+
+    if: needs.clone.outputs.diff == 'true'
+
+    steps:
+      - uses: actions/checkout@v3
   
       - uses: AkhileshNS/heroku-deploy@v3.12.12
         with:
           heroku_api_key: ${{ secrets.ACTIONS_HEROKU_API_KEY }}
           heroku_app_name: ${{ secrets.HEROKU_APP_NAME }}
           heroku_email: ${{ secrets.HEROKU_EMAIL }}
+          branch: deploy
+          dontautocreate: true
         env:
           HD_GITHUB_USERNAME: ${{ github.repository_owner }}
           HD_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -137,4 +158,3 @@ jobs:
           HD_HEROKU_API_KEY: ${{ secrets.SCHEDULER_HEROKU_API_KEY }}
           HD_DATABASE_URL: ${{ secrets.DATABASE_URL }}
           HD_PAPERTRAIL_API_TOKEN: ${{ secrets.PAPERTRAIL_API_TOKEN }}
-        if: steps.diff.outcome == 'failure'
