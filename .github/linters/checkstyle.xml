@@ -55,10 +55,6 @@
     <property name="optional" value="true"/>
   </module>
 
-  <!-- Checks that a package-info.java file exists for each package.     -->
-  <!-- See https://checkstyle.org/config_javadoc.html#JavadocPackage -->
-  <!-- module name="JavadocPackage"/ -->
-
   <!-- Checks whether files end with a new line.                        -->
   <!-- See https://checkstyle.org/config_misc.html#NewlineAtEndOfFile -->
   <module name="NewlineAtEndOfFile"/>
@@ -89,13 +85,6 @@
     <property name="message" value="Line has trailing spaces."/>
   </module>
 
-  <!-- Checks for Headers                                -->
-  <!-- See https://checkstyle.org/config_header.html   -->
-  <!-- <module name="Header"> -->
-  <!--   <property name="headerFile" value="${checkstyle.header.file}"/> -->
-  <!--   <property name="fileExtensions" value="java"/> -->
-  <!-- </module> -->
-
   <!-- Enables @SuppressWarnings Support                -->
   <module name="SuppressWarningsFilter"/>
   <module name="TreeWalker">
@@ -103,11 +92,7 @@
     <!-- Checks for Javadoc comments.                     -->
     <!-- See https://checkstyle.org/config_javadoc.html -->
     <module name="InvalidJavadocPosition"/>
-    <!-- module name="JavadocMethod"/ -->
-    <!-- module name="JavadocType"/ -->
-    <!-- module name="JavadocVariable"/ -->
     <module name="JavadocStyle"/>
-    <!-- module name="MissingJavadocMethod"/ -->
     <!-- Enables @SuppressWarnings Support                -->
     <module name="SuppressWarningsHolder"/>
 
@@ -152,6 +137,7 @@
     <module name="WhitespaceAround">
       <property name="allowEmptyConstructors" value="true"/>
       <property name="ignoreEnhancedForColon" value="false"/>
+      <property name="allowEmptyTypes" value="true" />
     </module>
 
     <!-- Modifier Checks                                    -->
@@ -171,7 +157,6 @@
     <!-- See https://checkstyle.org/config_coding.html -->
     <module name="EmptyStatement"/>
     <module name="EqualsHashCode"/>
-    <!-- module name="HiddenField"/ -->
     <module name="IllegalInstantiation"/>
     <module name="InnerAssignment"/>
     <module name="MagicNumber"/>
@@ -191,7 +176,6 @@
     <!-- Miscellaneous other checks.                   -->
     <!-- See https://checkstyle.org/config_misc.html -->
     <module name="ArrayTypeStyle"/>
-    <!-- module name="FinalParameters"/ -->
     <module name="TodoComment"/>
     <module name="UpperEll"/>
 
