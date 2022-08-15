@@ -97,7 +97,7 @@
           <programs>
             <program>
               <mainClass>io.github.risu729.erutcurts.Erutcurts</mainClass>
-              <name>erutcurts</name>
+              <id>erutcurts</id>
             </program>
           </programs>
         </configuration>
