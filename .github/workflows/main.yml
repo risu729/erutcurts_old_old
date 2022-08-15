@@ -99,12 +99,6 @@ jobs:
     
     needs: [format, analyze]
     
-    if: |
-      always() &&
-      (( github.event_name == 'push' &&
-      github.ref_name == 'main' ) ||
-      github.event_name == 'workflow_dispatch' )
-    
     environment:
       name: erutcurts
       url: https://erutcurts.herokuapp.com
@@ -114,6 +108,7 @@ jobs:
       
       - run: |
           git pull origin main
+          git checkout -B deploy
           cp -f .github/workflows/resources/deploy_gitignore .gitignore
 
       - run: |
