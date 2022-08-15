@@ -104,9 +104,10 @@ jobs:
     needs: [format, analyze]
     
     if: |
-      ( github.event_name == 'push' &&
+      always() &&
+      (( github.event_name == 'push' &&
       github.ref_name == 'main' ) ||
-      github.event_name == 'workflow_dispatch'
+      github.event_name == 'workflow_dispatch' )
     
     environment:
       name: erutcurts
