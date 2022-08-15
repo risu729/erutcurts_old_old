@@ -114,7 +114,7 @@ jobs:
       
       - run: git pull origin main
   
-      - uses: AkhileshNS/heroku-deploy@v3
+      - uses: AkhileshNS/heroku-deploy@v3.12.12
         with:
           heroku_api_key: ${{ secrets.ACTIONS_HEROKU_API_KEY }}
           heroku_app_name: ${{ secrets.HEROKU_APP_NAME }}
