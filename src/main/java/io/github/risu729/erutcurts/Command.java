@@ -29,7 +29,7 @@ public enum Command {
   private static final String PREFIX = "..";
 
   public static Optional<Command> fromString(String command) {
-    if (command != null && command.startsWith(PREFIX)) {
+    if (command == null || !command.startsWith(PREFIX)) {
       return Optional.empty();
     }
     return Arrays.stream(Command.values())

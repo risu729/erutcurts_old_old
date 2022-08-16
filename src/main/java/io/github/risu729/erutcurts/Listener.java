@@ -51,23 +51,19 @@ final class Listener extends ListenerAdapter {
 
   @Override
   public void onMessageReceived(MessageReceivedEvent event) {
-    System.out.println("Message Received " + event);
 
     final Message message = event.getMessage();
-    System.out.println(message.getContentRaw());
     final MessageChannel channel = event.getChannel();
     final boolean isPackageMode = packageManager.isPackageMode(event.getChannel());
 
     // ignore self messages
     long selfUserID = message.getJDA().getSelfUser().getIdLong();
     if (message.getAuthor().getIdLong() == selfUserID) {
-      System.out.println("return because of self id");
       return;
     }
 
     Optional<Command> commandOptional = Command.fromString(message.getContentRaw());
     if (commandOptional.isEmpty() && isPackageMode) {
-      System.out.println("return because of non command");
       return;
     }
     final Command command = commandOptional.orElse(Command.AUTO_GENERATE);
