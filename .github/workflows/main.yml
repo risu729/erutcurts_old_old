@@ -121,7 +121,7 @@ jobs:
           git pull origin main
           git checkout -B deploy
           cp -f .github/workflows/resources/deploy_gitignore .gitignore
-          git clean -dXf
+          git rm -r --cache .
 
       - run: |
           git add -N .
@@ -133,8 +133,14 @@ jobs:
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add .
-          git commit -m "${{ github.event.head_commit.message }}"
-          git push origin deploy
+          if [ -n "$MESSAGE" ]; then
+            git commit -m "$MESSAGE"
+          else
+            git commit -m ${{ inouts.message }}
+          fi
+          git push -f origin deploy
+        env:
+          MESSAGE: "${{ github.event.head_commit.message }}"
         if: steps.diff.outcome == 'failure'
 
   deploy:
