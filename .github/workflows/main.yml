@@ -136,7 +136,7 @@ jobs:
           if [ -n "$MESSAGE" ]; then
             git commit -m "$MESSAGE"
           else
-            git commit -m ${{ inouts.message }}
+            git commit -m ${{ inputs.message }}
           fi
           git push -f origin deploy
         env:
