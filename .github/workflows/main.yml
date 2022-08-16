@@ -121,7 +121,6 @@ jobs:
           git pull origin main
           git checkout -B deploy
           cp -f .github/workflows/resources/deploy_gitignore .gitignore
-          git rm -r --cache .
 
       - run: |
           git add -N .
@@ -132,6 +131,7 @@ jobs:
       - run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
+          git rm -r --cache .
           git add .
           if [ -n "$MESSAGE" ]; then
             git commit -m "$MESSAGE"
