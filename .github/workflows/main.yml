@@ -114,7 +114,7 @@ jobs:
       - run: |
           git pull origin main
           git checkout -B deploy
-          .github/workflows/resources/slugignore >> .gitignore
+          cat .github/workflows/resources/.slugignore >> .gitignore
           git rm -r --cache .
 
       - run: |
