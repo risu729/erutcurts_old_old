@@ -61,11 +61,13 @@ final class Listener extends ListenerAdapter {
     // ignore self messages
     long selfUserID = message.getJDA().getSelfUser().getIdLong();
     if (message.getAuthor().getIdLong() == selfUserID) {
+      System.out.println("return because of self id");
       return;
     }
 
     Optional<Command> commandOptional = Command.fromString(message.getContentRaw());
     if (commandOptional.isEmpty() && isPackageMode) {
+      System.out.println("return because of non command");
       return;
     }
     final Command command = commandOptional.orElse(Command.AUTO_GENERATE);
