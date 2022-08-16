@@ -138,8 +138,6 @@ jobs:
 
     needs: clone
 
-    if: needs.clone.outputs.diff == 'true'
-
     steps:
       - uses: actions/checkout@v3
   
