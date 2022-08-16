@@ -114,12 +114,12 @@ jobs:
       - run: |
           git pull origin main
           git checkout -B deploy
-          cp -f .github/workflows/resources/deploy_gitignore .gitignore
+          .github/workflows/resources/.slugignore >> .gitignore
           git rm -r --cache .
 
       - run: |
           git add -N .
-          git diff --exit-code origin/deploy || echo "::set-output name=diff::true"
+          git diff --exit-code HEAD || echo "::set-output name=diff::true"
         id: diff
 
       - run: |
