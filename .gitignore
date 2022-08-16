@@ -29,8 +29,5 @@ src/main/java/io/github/risu729/mcbe/
 *.tar.gz
 *.rar
 
-# Include Resources
-!src/main/resources/
-
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
