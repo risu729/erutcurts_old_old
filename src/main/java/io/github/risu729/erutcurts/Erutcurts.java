@@ -39,7 +39,7 @@ public final class Erutcurts {
 
   private static final Path ZIP_VANILLA_PACKS_DIR =
       Path.of("src", "main", "resources", "vanilla_packs");
-  private static final String[] PACK_TYPES = {"behavior", "resources"};
+  private static final String[] PACK_TYPES = {"behavior", "resource"};
 
   public static void main(String[] args) {
 
@@ -77,20 +77,12 @@ public final class Erutcurts {
       throw new UncheckedIOException(e);
     }
 
-    try (Stream<Path> stream = Files.walk(Path.of("."))) {
-      stream.forEach(System.out::println);
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
-    }
-
     try (Stream<Path> stream = Files.list(ZIP_VANILLA_PACKS_DIR)) {
       List<Path> packs =
           stream
               .filter(Files::isRegularFile)
               .filter(p -> MoreFiles.getFileExtension(p).equals("zip"))
               .toList();
-      System.out.println("\n\n\n\npacks\n");
-      System.out.println(packs); // TEST
       for (String type : PACK_TYPES) {
         Predicate<Path> packTypeFilter =
             p ->
