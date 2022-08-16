@@ -7,13 +7,7 @@ on:
   schedule:
     - cron: '00 22 * * SUN'
   workflow_dispatch:
-    inputs:
-      message:
-        description: Commit Message
-        required: true
-        default: Manual Sync
-        type: string
-  
+
 defaults:
   run:
     shell: bash
@@ -112,7 +106,7 @@ jobs:
         github.event_name == 'workflow_dispatch' )
 
     outputs:
-      diff: ${{ steps.diff.outcome }}
+      diff: ${{ steps.diff.outputs.diff }}
 
     steps:
       - uses: actions/checkout@v3
@@ -125,23 +119,16 @@ jobs:
 
       - run: |
           git add -N .
-          git diff --exit-code origin/deploy..HEAD
+          git diff --exit-code origin/deploy || echo "::set-output name=diff::true"
         id: diff
-        continue-on-error: true
 
       - run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git add .
-          if [ -n "$MESSAGE" ]; then
-            git commit -m "$MESSAGE"
-          else
-            git commit -m ${{ inputs.message }}
-          fi
+          git commit -m "Deploy to Heroku"
           git push -f origin deploy
-        env:
-          MESSAGE: "${{ github.event.head_commit.message }}"
-        if: steps.diff.outcome == 'failure'
+        if: steps.diff.outputs.diff == 'true'
 
   deploy:
     runs-on: ubuntu-latest
