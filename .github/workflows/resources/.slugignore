@@ -1,0 +1,14 @@
+# GitHub configs
+.github/
+
+# Documentations
+README.md
+LICENSE
+CODE_OF_CONDUCT.md
+
+# Test
+test/
+
+# Unzipped Vanilla Packs
+vanilla_packs/behavior/
+vanilla_packs/resource/
