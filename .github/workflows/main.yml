@@ -140,7 +140,7 @@ jobs:
 
     if: |
       always() &&
-      needs.clone.outputs.diff = 'true'
+      needs.clone.outputs.diff == 'true'
 
     steps:
       - uses: actions/checkout@v3
