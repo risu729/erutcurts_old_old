@@ -50,7 +50,9 @@ public final class QuietFileUtil { // might be deleted
     checkNotNull(source);
     checkNotNull(target);
     checkNotNull(options);
-    checkArgument(!usesUniqueName || Arrays.stream(options).anyMatch(o -> o == StandardCopyOption.REPLACE_EXISTING));
+    checkArgument(
+        !usesUniqueName
+            || Arrays.stream(options).anyMatch(o -> o == StandardCopyOption.REPLACE_EXISTING));
 
     try {
       Files.createDirectories(target.getParent());
