@@ -33,5 +33,9 @@ README.md
 LICENSE
 CODE_OF_CONDUCT.md
 
+# Test
+test/
+
 # Unzipped Vanilla Packs
-vanilla_packs/*/
+vanilla_packs/
+!vanilla_packs/*.zip
