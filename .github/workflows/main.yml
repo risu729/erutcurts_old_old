@@ -138,10 +138,14 @@ jobs:
 
     needs: clone
 
-    if: always()
+    if: |
+      always() &&
+      needs.clone.outputs.diff = 'true'
 
     steps:
       - uses: actions/checkout@v3
+        with:
+          ref: deploy
   
       - uses: AkhileshNS/heroku-deploy@v3.12.12
         with:
