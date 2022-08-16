@@ -138,7 +138,7 @@ jobs:
 
     needs: clone
 
-    if: success()
+    if: always()
 
     steps:
       - uses: actions/checkout@v3
