@@ -119,7 +119,7 @@ public final class Attachments {
     checkNotNull(message);
     checkArgument(!files.isEmpty());
     checkArgument(files.stream().allMatch(Predicates.and(Objects::nonNull, Files::isRegularFile)));
-    checkArgument(actionRows.length > 0);
+    checkArgument(actionRows.length >= 0);
     checkArgument(Arrays.stream(actionRows).allMatch(Objects::nonNull));
 
     final long maxFileSize = message.getJDA().getSelfUser().getAllowedFileSize();
@@ -136,7 +136,7 @@ public final class Attachments {
         throw new UncheckedIOException(e);
       }
       checkArgument(
-          fileSize > maxFileSize,
+          fileSize < maxFileSize,
           String.format(
               "File size exceeds the allowed size (%.2f MiB): %.2f MiB",
               (double) maxFileSize / 1024 / 1024,
