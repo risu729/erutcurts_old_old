@@ -154,6 +154,7 @@ jobs:
           heroku_email: ${{ secrets.HEROKU_EMAIL }}
           branch: deploy
           dontautocreate: true
+          dontuseforce: false
         env:
           HD_GITHUB_USERNAME: ${{ github.repository_owner }}
           HD_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
