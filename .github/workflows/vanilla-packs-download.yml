@@ -31,6 +31,8 @@ jobs:
     steps:
       - uses: actions/checkout@v3
 
+      - run: git pull origin main
+
       - run: |
           find "$DIR" -maxdepth 1 -type f -iname "*${{ matrix.type }}*.zip" | xargs rm -rf
           filepath=$(wget -nv --content-disposition -P "$DIR" "$URL" 2>&1 | cut -d \" -f 2)          
@@ -39,17 +41,8 @@ jobs:
           echo "::set-output name=filename::$(basename $filepath)"
         id: download
 
-      - run: |
-          git add -N .
-          git diff --exit-code
-        id: diff
-        continue-on-error: true
-
-      - run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git pull origin main
-          git add .
-          git commit -m "Update ${{ steps.download.outputs.filename }}"
-          git push origin main
-        if: steps.diff.outcome == 'failure'
+      - uses: EndBug/add-and-commit@v9
+        with:
+          author_name: 'github-actions[bot]@users.noreply.github.com'
+          author_email: 'github-actions[bot]'
+          message: "Update ${{ steps.download.outputs.filename }}"
