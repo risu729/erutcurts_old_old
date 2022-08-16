@@ -51,8 +51,10 @@ final class Listener extends ListenerAdapter {
 
   @Override
   public void onMessageReceived(MessageReceivedEvent event) {
+    System.out.println("Message Received " + event);
 
     final Message message = event.getMessage();
+    System.out.println(message.getContentRaw());
     final MessageChannel channel = event.getChannel();
     final boolean isPackageMode = packageManager.isPackageMode(event.getChannel());
 
