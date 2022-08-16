@@ -11,5 +11,5 @@ CODE_OF_CONDUCT.md
 test/
 
 # Unzipped Vanilla Packs
-vanilla_packs/behavior/
-vanilla_packs/resource/
+behavior/
+resource/
