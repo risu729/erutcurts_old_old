@@ -138,6 +138,8 @@ jobs:
 
     needs: clone
 
+    if: success()
+
     steps:
       - uses: actions/checkout@v3
   
