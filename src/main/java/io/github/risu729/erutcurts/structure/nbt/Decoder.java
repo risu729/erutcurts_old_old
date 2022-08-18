@@ -27,9 +27,9 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.Optional;
 
 final class Decoder {
 
@@ -107,9 +107,18 @@ final class Decoder {
         Map<String, Object> complexBlock =
             blockPositionData.get(String.valueOf(i + volume * j)); // using flattened index
         MultiTypeMap<String> blockEntityData =
-                MultiTypeMap.fromMap(Optional.ofNullable(complexBlock).map(m -> (Map<String, Object>) m.get("block_entity_data")).orElse(Collections.emptyMap()), TAG_TYPES);
-        int tickDelay = Optional.ofNullable(complexBlock).map(m -> (List<Map<String, Object>>) m.get("tick_queue_data")).map(l -> l.get(0)).map(m -> (int) m.get("tick_delay")).orElse(null);
-    
+            MultiTypeMap.fromMap(
+                Optional.ofNullable(complexBlock)
+                    .map(m -> (Map<String, Object>) m.get("block_entity_data"))
+                    .orElse(Collections.emptyMap()),
+                TAG_TYPES);
+        int tickDelay =
+            Optional.ofNullable(complexBlock)
+                .map(m -> (List<Map<String, Object>>) m.get("tick_queue_data"))
+                .map(l -> l.get(0))
+                .map(m -> (int) m.get("tick_delay"))
+                .orElse(null);
+
         blocks.add(
             new Block(
                 basicBlock.name(),
