@@ -32,7 +32,7 @@ import net.lingala.zip4j.ZipFile;
 public final class Erutcurts {
 
   public static final String SERVICE_NAME = "Erutcurts";
-  public static final String VERSION = "0.10.0";
+  public static final String VERSION = "0.10.1";
   public static final Path TEMP_DIR =
       Path.of(System.getProperty("java.io.tmpdir")).resolve(SERVICE_NAME);
   public static final Path VANILLA_PACKS_DIR = TEMP_DIR.resolve("vanilla_packs");
