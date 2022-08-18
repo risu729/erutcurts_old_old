@@ -104,7 +104,8 @@ final class Decoder {
       List<Block> blocks = new ArrayList<>();
       for (int j = 0; j < 2; j++) {
         int blockPaletteIndex = originalBlockIndices.get(j).get(i);
-        BasicBlock basicBlock = blockPaletteIndex == -1 ? null : blockPalette.get(blockPaletteIndex);
+        BasicBlock basicBlock =
+            blockPaletteIndex == -1 ? null : blockPalette.get(blockPaletteIndex);
         Map<String, Object> complexBlock =
             blockPositionData.get(String.valueOf(i + volume * j)); // using flattened index
         MultiTypeMap<String> blockEntityData =
