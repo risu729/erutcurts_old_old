@@ -142,7 +142,7 @@ public final class UtilCommands {
 
     var embedBuilder = new EmbedBuilder().setTitle("DEBUG").setColor(Color.BLACK);
     String debugLog = String.valueOf(obj);
-    MessageAction messageAction;        
+    MessageAction messageAction;
 
     if (debugLog.length() > ATTACH_DEBUG_LOG_FILE_THRESHOLD) {
       Path tempDir = QuietFileUtil.createTempDir();
