@@ -54,7 +54,7 @@ final class Decoder {
             ConverterRegistry.convertToValue(NBTIO.readFile(p.toFile(), false, true));
 
     final var formatVersion = (int) root.get("format_version");
-    final var size = new Size((List<Integer>) root.get("size")); // may cause exception
+    final var size = new Size((List<Integer>) root.get("size"));
     final var structureWorldOrigin =
         new Coordinate((List<Integer>) root.get("structure_world_origin"));
 

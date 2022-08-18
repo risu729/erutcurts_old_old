@@ -153,10 +153,11 @@ public final class UtilCommands {
       } catch (IOException e) {
         throw new UncheckedIOException(e);
       }
-      String footer = String.format("See \"%2\" for the full log.", DEBUG_LOG_FILENAME);
+      String footer = String.format("See \"%s\" for the full log.", DEBUG_LOG_FILENAME);
 
       if (debugLog.length() > MessageEmbed.DESCRIPTION_MAX_LENGTH) {
-        debugLog = debugLog.substring(0, MessageEmbed.DESCRIPTION_MAX_LENGTH - 1);
+        System.out.println("debug log omitted, " + debugLog.length());
+        debugLog = debugLog.substring(0, MessageEmbed.DESCRIPTION_MAX_LENGTH - 100);
         footer = "This debug log is partially omitted. " + footer;
       }
 
