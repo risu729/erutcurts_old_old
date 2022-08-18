@@ -112,11 +112,11 @@ final class Decoder {
                     .map(m -> (Map<String, Object>) m.get("block_entity_data"))
                     .orElse(Collections.emptyMap()),
                 TAG_TYPES);
-        int tickDelay =
+        Integer tickDelay =
             Optional.ofNullable(complexBlock)
                 .map(m -> (List<Map<String, Object>>) m.get("tick_queue_data"))
                 .map(l -> l.get(0))
-                .map(m -> (int) m.get("tick_delay"))
+                .map(m -> (Integer) m.get("tick_delay"))
                 .orElse(null);
 
         blocks.add(
