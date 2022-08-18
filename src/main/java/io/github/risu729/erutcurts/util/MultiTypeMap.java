@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import com.google.common.reflect.TypeToken;
 
 // cannot modify through keySet, values, and entrySet
 public final class MultiTypeMap<K> implements Map<K, Object> {
@@ -33,8 +34,24 @@ public final class MultiTypeMap<K> implements Map<K, Object> {
     }
   }
 
+  public static <K> MultiTypeMap<K> fromMap(Map<K, ?> map, Class<?>... types) {
+    MultiTypeMap<K> multiTypeMap = new MultiTypeMap<K>(types);
+    multiTypeMap.putAll(map);
+    return multiTypeMap;
+  }
+
+  public static <K> MultiTypeMap<K> fromMap(Map<K, ?> map, Collection<Class<?>> types) {
+    MultiTypeMap<K> multiTypeMap = new MultiTypeMap<K>(types);
+    multiTypeMap.putAll(map);
+    return multiTypeMap;
+  }
+
   public MultiTypeMap(Class<?>... types) {
     this.types = Set.of(types);
+  }
+
+  public MultiTypeMap(Collection<Class<?>> types) {
+    this.types = Set.copyOf(types);
   }
 
   @Override

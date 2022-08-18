@@ -8,28 +8,92 @@
 package io.github.risu729.erutcurts.structure.nbt;
 
 import static io.github.risu729.erutcurts.structure.nbt.Structure.Coordinate;
+import static io.github.risu729.erutcurts.structure.nbt.Structure.Size;
+import static io.github.risu729.erutcurts.structure.nbt.Structure.Block;
+import static io.github.risu729.erutcurts.structure.nbt.Structure.Layer;
 
+import com.github.steveice10.opennbt.conversion.ConverterRegistry;
 import com.github.steveice10.opennbt.NBTIO;
+import com.github.steveice10.opennbt.conversion.builtin.ListTagConverter;
 import com.github.steveice10.opennbt.tag.builtin.CompoundTag;
 import com.github.steveice10.opennbt.tag.builtin.IntTag;
 import com.github.steveice10.opennbt.tag.builtin.ListTag;
+import com.github.steveice10.opennbt.tag.builtin.Tag;
+import com.google.common.primitives.Ints;
+import com.google.common.primitives.Bytes;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
+import java.lang.reflect.Field;
+import java.util.stream.Stream;
+import java.util.Map;
+import java.util.stream.Collectors;
+import io.github.risu729.erutcurts.util.MultiTypeMap;
+import com.github.steveice10.opennbt.conversion.TagConverter;
+import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.Collections;
 
 final class Decoder {
 
-  public static Structure fromNBT(Path p) throws IOException {
-    final CompoundTag root = NBTIO.readFile(p.toFile(), false, true);
-    final int formatVersion = root.<IntTag>get("format_version").getValue();
-    final Coordinate size =
-        new Coordinate(
-            root.<ListTag>get("size").getValue().stream()
-                .map(IntTag.class::cast)
-                .mapToInt(IntTag::getValue)
-                .toArray());
-    // TODO: write the rest
-    return null;
+  private static final Set<Class<?>> TAG_TYPES = getTagTypes();
+
+  @SuppressWarnings("unchecked")
+  private static Set<Class<?>> getTagTypes() {
+    try {
+      Field field = ConverterRegistry.class.getDeclaredField("typeToConverter");
+      field.setAccessible(true);
+      return ((Map<Class<?>, TagConverter<? extends Tag, ?>>) field.get(null)).keySet();
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException(e);
+    }
   }
+
+  @SuppressWarnings("unchecked")
+  public static Structure fromNBT(Path p) throws IOException {
+    
+    var root = (Map<String, Object>) ConverterRegistry.convertToValue(NBTIO.readFile(p.toFile(), false, true));
+    
+    final var formatVersion = (int) root.get("format_version");
+    final var size = new Size((List<Integer>) root.get("size")); // may cause exception
+    final var structureWorldOrigin = new Coordinate((List<Integer>) root.get("structure_world_origin"));
+    
+    var structure = (Map<String, Object>) root.get("structure");
+
+    final List<MultiTypeMap<String>> entities = ((List<Map<String, Object>>) structure.get("entities")).stream().map(m -> MultiTypeMap.fromMap(m, TAG_TYPES)).toList();
+
+    var originalBlockIndices = (List<List<Integer>>) structure.get("block_indices");
+
+    var defaultPalette = (Map<String, Object>) ((Map<String, Object>) structure.get("palette")).get("default");
+
+    List<BasicBlock> blockPalette = ((List<Map<String, Object>>) defaultPalette.get("block_palette")).stream().map(m -> {
+      MultiTypeMap<String> states = ((Map<String, Object>) m.get("states")).entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, e -> (e.getValue() instanceof Byte b) ? b != 0 : e.getValue(), (v1, v2) -> v1, () -> new MultiTypeMap<String>(Block.STATES_TYPES)));
+      int[] version = Bytes.asList(Ints.toByteArray((int) m.get("version"))).stream().mapToInt(Byte::intValue).toArray();
+      return new BasicBlock((String) m.get("name"), states, version);
+    }).toList();
+
+    var blockPositionData = (Map<String, Map<String, Object>>) defaultPalette.get("block_position_data");
+
+    final Map<Coordinate, Layer> blockIndices = new HashMap<>();
+    List<Coordinate> coordinates = size.coordinates();
+    
+    for (int i = 0, volume = size.volume(); i < volume; i++) {
+      List<Block> blocks = new ArrayList<>();
+      for (int j = 0; j < 2; j++) {
+        BasicBlock basicBlock = blockPalette.get(originalBlockIndices.get(j).get(i));
+        var complexBlock = blockPositionData.get(String.valueOf(i + volume * j)); // using flattened index
+        MultiTypeMap<String> blockEntityData = MultiTypeMap.fromMap((Map<String, Object>) complexBlock.get("block_entity_data"), TAG_TYPES);
+        int tickDelay = (int) ((List<Map<String, Object>>) complexBlock.get("tick_queue_data")).get(0).get("tick_delay");
+        blocks.add(new Block(basicBlock.name(), basicBlock.states(), blockEntityData, tickDelay, basicBlock.version()));
+      }
+      blockIndices.put(coordinates.get(i), new Layer(blocks));
+    }
+
+    return new Structure(formatVersion, size, Collections.unmodifiableMap(blockIndices), entities, structureWorldOrigin);
+  }
+
+  private record BasicBlock(String name, MultiTypeMap<String> states, int[] version) {}
 
   private Decoder() {
     throw new AssertionError();

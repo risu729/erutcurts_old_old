@@ -10,6 +10,9 @@ package io.github.risu729.erutcurts;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;
+
+import com.google.common.collect.MoreCollectors;
+
 import net.dv8tion.jda.api.entities.emoji.EmojiUnion;
 import net.dv8tion.jda.api.interactions.components.Component;
 import net.dv8tion.jda.api.interactions.components.buttons.Button;
@@ -39,7 +42,7 @@ public enum TemplateButton implements Button {
     return Arrays.stream(TemplateButton.values())
         .filter(b -> b.getStyle() != ButtonStyle.LINK)
         .filter(b -> b.getId().equals(id)) // put id right to avoid NPE
-        .findFirst();
+        .collect(MoreCollectors.toOptional());
   }
 
   private final Button button;

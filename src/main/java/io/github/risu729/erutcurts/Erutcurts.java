@@ -27,11 +27,12 @@ import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.entities.Activity;
 import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.lingala.zip4j.ZipFile;
+import com.google.common.collect.MoreCollectors;
 
 public final class Erutcurts {
 
   public static final String SERVICE_NAME = "Erutcurts";
-  public static final String VERSION = "0.9.2";
+  public static final String VERSION = "0.10.0";
   public static final Path TEMP_DIR =
       Path.of(System.getProperty("java.io.tmpdir")).resolve(SERVICE_NAME);
   public static final Path VANILLA_PACKS_DIR = TEMP_DIR.resolve("vanilla_packs");
@@ -89,7 +90,7 @@ public final class Erutcurts {
                 Pattern.compile(type, Pattern.CASE_INSENSITIVE)
                     .matcher(MoreFiles.getNameWithoutExtension(p))
                     .find();
-        Path packPath = packs.stream().filter(packTypeFilter).findFirst().orElseThrow();
+        Path packPath = packs.stream().filter(packTypeFilter).collect(MoreCollectors.onlyElement());
         try (var pack = new ZipFile(packPath.toString())) {
           pack.extractAll(VANILLA_PACKS_DIR.resolve(type).toString());
         }

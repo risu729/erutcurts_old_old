@@ -20,6 +20,9 @@ import java.nio.file.Path;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+import com.google.common.collect.MoreCollectors;
+
 import net.lingala.zip4j.ZipFile;
 
 final class Extractor {
@@ -36,7 +39,7 @@ final class Extractor {
     try (Stream<Path> stream =
         Files.find(
             tempDir, Integer.MAX_VALUE, (p, attr) -> !p.equals(tempDir) && Files.isDirectory(p))) {
-      packDir = stream.findFirst().orElseThrow();
+      packDir = stream.collect(MoreCollectors.onlyElement());
     }
 
     var builder = new StructureAddon.Builder();

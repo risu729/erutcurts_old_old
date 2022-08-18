@@ -15,6 +15,7 @@ import io.github.risu729.erutcurts.command.BehaviorCommands;
 import io.github.risu729.erutcurts.command.UtilCommands;
 import io.github.risu729.erutcurts.structure.MCExtension;
 import io.github.risu729.erutcurts.structure.nbt.NBTTest;
+import io.github.risu729.erutcurts.structure.nbt.Structure;
 import io.github.risu729.erutcurts.util.QuietFileUtil;
 import io.github.risu729.erutcurts.util.SchedulerUtil;
 import java.io.IOException;
@@ -80,10 +81,16 @@ final class Listener extends ListenerAdapter {
             throw new UncheckedIOException(e);
           }
         }
-
+          
         case NBT -> {
-          NBTTest.replySNBT(
-              message, Attachments.downloadAll(message, QuietFileUtil.createTempDir()).get(0));
+          try {
+            UtilCommands.replyDebugLog(message, Structure.fromNBT(Attachments.downloadAll(message, QuietFileUtil.createTempDir()).get(0)));
+          }catch (IOException e) {
+            throw new UncheckedIOException(e);
+          }
+          
+          //NBTTest.replySNBT(
+          //    message, Attachments.downloadAll(message, QuietFileUtil.createTempDir()).get(0));
         }
 
         case HELP -> UtilCommands.replyHelp(message);

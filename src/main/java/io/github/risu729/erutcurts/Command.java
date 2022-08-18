@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import com.google.common.collect.MoreCollectors;
 
 public enum Command {
   DEBUG(true), // TODO: delete these
@@ -34,7 +35,7 @@ public enum Command {
     }
     return Arrays.stream(Command.values())
         .filter(c -> c.getCommands().stream().anyMatch(s -> s.equalsIgnoreCase(command)))
-        .findFirst();
+        .collect(MoreCollectors.toOptional());
   }
 
   private final Set<String> commands;
