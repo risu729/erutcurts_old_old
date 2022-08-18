@@ -30,9 +30,9 @@ public record Structure(
     private static final Comparator<Size> COMPARATOR = Comparator.comparingInt(Size::volume);
 
     public Size {
-      checkArgument(x >= 0);
-      checkArgument(y >= 0);
-      checkArgument(z >= 0);
+      checkArgument(x > 0);
+      checkArgument(y > 0);
+      checkArgument(z > 0);
     }
 
     public Size(List<Integer> list) {
@@ -93,6 +93,7 @@ public record Structure(
       MultiTypeMap<String> blockEntityData,
       Integer tickDelay,
       int[] version) {
+
     static final Set<Class<?>> STATES_TYPES = Set.of(String.class, Integer.class, Boolean.class);
   }
 
