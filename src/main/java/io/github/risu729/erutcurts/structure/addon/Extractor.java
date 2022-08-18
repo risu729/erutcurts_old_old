@@ -12,6 +12,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static io.github.risu729.erutcurts.structure.addon.DirectoryConfig.Behavior;
 import static io.github.risu729.erutcurts.structure.addon.DirectoryConfig.Pack;
 
+import com.google.common.collect.MoreCollectors;
 import io.github.risu729.erutcurts.structure.MCExtension;
 import io.github.risu729.erutcurts.util.QuietFileUtil;
 import java.io.IOException;
@@ -20,9 +21,6 @@ import java.nio.file.Path;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import com.google.common.collect.MoreCollectors;
-
 import net.lingala.zip4j.ZipFile;
 
 final class Extractor {

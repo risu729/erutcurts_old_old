@@ -7,12 +7,10 @@
 
 package io.github.risu729.erutcurts;
 
+import com.google.common.collect.MoreCollectors;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;
-
-import com.google.common.collect.MoreCollectors;
-
 import net.dv8tion.jda.api.entities.emoji.EmojiUnion;
 import net.dv8tion.jda.api.interactions.components.Component;
 import net.dv8tion.jda.api.interactions.components.buttons.Button;

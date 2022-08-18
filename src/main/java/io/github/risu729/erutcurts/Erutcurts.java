@@ -9,6 +9,7 @@ package io.github.risu729.erutcurts;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import com.google.common.collect.MoreCollectors;
 import com.google.common.io.MoreFiles;
 import io.github.risu729.erutcurts.util.QuietFileUtil;
 import java.io.IOException;
@@ -27,7 +28,6 @@ import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.entities.Activity;
 import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.lingala.zip4j.ZipFile;
-import com.google.common.collect.MoreCollectors;
 
 public final class Erutcurts {
 

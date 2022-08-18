@@ -12,12 +12,12 @@ import static com.google.common.base.Preconditions.checkArgument;
 import io.github.risu729.erutcurts.util.MultiTypeMap;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.LinkedList;
-import java.util.Collections;
 
 public record Structure(
     int formatVersion,
@@ -81,13 +81,18 @@ public record Structure(
     public Layer(List<Block> list) {
       this(list.get(0), list.get(1));
     }
-    
+
     public boolean isVoid() {
       return primary == null && secondary == null;
     }
   }
 
-  public record Block(String name, MultiTypeMap<String> states, MultiTypeMap<String> blockEntityData, Integer tickDelay, int[] version) {
+  public record Block(
+      String name,
+      MultiTypeMap<String> states,
+      MultiTypeMap<String> blockEntityData,
+      Integer tickDelay,
+      int[] version) {
     static final Set<Class<?>> STATES_TYPES = Set.of(String.class, Integer.class, Boolean.class);
   }
 

@@ -7,6 +7,7 @@
 
 package io.github.risu729.erutcurts;
 
+import com.google.common.collect.MoreCollectors;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Locale;
@@ -14,7 +15,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import com.google.common.collect.MoreCollectors;
 
 public enum Command {
   DEBUG(true), // TODO: delete these

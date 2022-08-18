@@ -16,7 +16,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-import com.google.common.reflect.TypeToken;
 
 // cannot modify through keySet, values, and entrySet
 public final class MultiTypeMap<K> implements Map<K, Object> {
