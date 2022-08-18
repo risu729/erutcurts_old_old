@@ -88,7 +88,7 @@ final class PackageManager {
 
   public void disablePackageMode(MessageChannel channel) {
     checkNotNull(channel);
-    Optional.of(packageModeChannels.remove(channel.getIdLong()))
+    Optional.ofNullable(packageModeChannels.remove(channel.getIdLong()))
         .ifPresent(PackageModeChannel::cancelAllSchedules);
   }
 

@@ -142,8 +142,7 @@ public final class UtilCommands {
 
     var embedBuilder = new EmbedBuilder().setTitle("DEBUG").setColor(Color.BLACK);
     String debugLog = String.valueOf(obj);
-    MessageAction messageAction =
-        message.replyEmbeds(embedBuilder.setDescription(debugLog).build());
+    MessageAction messageAction;        
 
     if (debugLog.length() > ATTACH_DEBUG_LOG_FILE_THRESHOLD) {
       Path tempDir = QuietFileUtil.createTempDir();
@@ -156,8 +155,7 @@ public final class UtilCommands {
       String footer = String.format("See \"%s\" for the full log.", DEBUG_LOG_FILENAME);
 
       if (debugLog.length() > MessageEmbed.DESCRIPTION_MAX_LENGTH) {
-        System.out.println("debug log omitted, " + debugLog.length());
-        debugLog = debugLog.substring(0, MessageEmbed.DESCRIPTION_MAX_LENGTH - 100);
+        debugLog = debugLog.substring(0, MessageEmbed.DESCRIPTION_MAX_LENGTH - 1);
         footer = "This debug log is partially omitted. " + footer;
       }
 
@@ -166,6 +164,8 @@ public final class UtilCommands {
               .replyEmbeds(embedBuilder.setDescription(debugLog).setFooter(footer).build())
               .addFile(debugLogPath.toFile());
       QuietFileUtil.delete(tempDir);
+    } else {
+      messageAction = message.replyEmbeds(embedBuilder.setDescription(debugLog).build());
     }
 
     messageAction.setActionRows(INFO_ACTION_ROW).mentionRepliedUser(false).queue();
