@@ -16,13 +16,13 @@ import com.github.steveice10.opennbt.NBTIO;
 import com.github.steveice10.opennbt.conversion.ConverterRegistry;
 import com.github.steveice10.opennbt.conversion.TagConverter;
 import com.github.steveice10.opennbt.tag.builtin.Tag;
+import com.google.common.collect.Lists;
 import com.google.common.primitives.Bytes;
 import com.google.common.primitives.Ints;
 import io.github.risu729.erutcurts.util.MultiTypeMap;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -30,7 +30,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import com.google.common.collect.Lists;
 
 final class Decoder {
 
@@ -107,30 +106,32 @@ final class Decoder {
         int blockPaletteIndex = originalBlockIndices.get(j).get(i);
         if (blockPaletteIndex != -1) {
 
-            BasicBlock basicBlock = blockPalette.get(blockPaletteIndex);
-            Map<String, Object> complexBlock =
-                blockPositionData.get(String.valueOf(i + volume * j)); // using flattened index
+          BasicBlock basicBlock = blockPalette.get(blockPaletteIndex);
+          Map<String, Object> complexBlock =
+              blockPositionData.get(String.valueOf(i + volume * j)); // using flattened index
 
-            MultiTypeMap<String> blockEntityData =
-                MultiTypeMap.fromMap(
-                    Optional.ofNullable(complexBlock)
-                        .map(m -> (Map<String, Object>) m.get("block_entity_data"))
-                        .orElse(Collections.emptyMap()),
-                    TAG_TYPES);
+          MultiTypeMap<String> blockEntityData =
+              MultiTypeMap.fromMap(
+                  Optional.ofNullable(complexBlock)
+                      .map(m -> (Map<String, Object>) m.get("block_entity_data"))
+                      .orElse(Collections.emptyMap()),
+                  TAG_TYPES);
 
-            Integer tickDelay =
-                Optional.ofNullable(complexBlock)
-                    .map(m -> (List<Map<String, Object>>) m.get("tick_queue_data"))
-                    .map(l -> l.get(0))
-                    .map(m -> (Integer) m.get("tick_delay"))
-                    .orElse(null);
+          Integer tickDelay =
+              Optional.ofNullable(complexBlock)
+                  .map(m -> (List<Map<String, Object>>) m.get("tick_queue_data"))
+                  .map(l -> l.get(0))
+                  .map(m -> (Integer) m.get("tick_delay"))
+                  .orElse(null);
 
-            blocks.set(j, new Block(
-                    basicBlock.name(),
-                    basicBlock.states(),
-                    blockEntityData,
-                    tickDelay,
-                    basicBlock.version()));
+          blocks.set(
+              j,
+              new Block(
+                  basicBlock.name(),
+                  basicBlock.states(),
+                  blockEntityData,
+                  tickDelay,
+                  basicBlock.version()));
         }
       }
       blockIndices.put(coordinates.get(i), new Layer(blocks));
