@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.ArrayList;
 
 final class Decoder {
 
@@ -72,7 +73,7 @@ final class Decoder {
 
     Map<Integer, int[]> memoizedVersion = new HashMap<>();
 
-    List<BasicBlock> blockPalette =
+    List<Block> blockPalette =
         ((List<Map<String, Object>>) defaultPalette.get("block_palette"))
             .stream()
                 .map(
