@@ -136,7 +136,7 @@ final class Decoder {
           MultiTypeMap<String> blockEntityData =
               MultiTypeMap.fromMap(complexBlock
                       .map(m -> (Map<String, Object>) m.get("block_entity_data")) // nullable
-                      .orElse(basicBlock.blockEntityData())), // default value
+                      .orElse(basicBlock.blockEntityData()), // default value
                   TAG_TYPES);
 
           Integer tickDelay = complexBlock
