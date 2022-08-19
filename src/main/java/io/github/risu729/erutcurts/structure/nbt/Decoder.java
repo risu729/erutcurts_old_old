@@ -16,7 +16,8 @@ import com.github.steveice10.opennbt.NBTIO;
 import com.github.steveice10.opennbt.conversion.ConverterRegistry;
 import com.github.steveice10.opennbt.conversion.TagConverter;
 import com.github.steveice10.opennbt.tag.builtin.Tag;
-import com.google.common.collect.Lists;
+import com.google.common.collect.HashBasedTable;
+import com.google.common.collect.Table;
 import com.google.common.primitives.Bytes;
 import com.google.common.primitives.Ints;
 import io.github.risu729.erutcurts.util.MultiTypeMap;
@@ -30,8 +31,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import com.google.common.collect.Table;
-import com.google.common.collect.HashBasedTable;
 
 final class Decoder {
 
@@ -79,7 +78,8 @@ final class Decoder {
                 .map(
                     m -> {
                       MultiTypeMap<String> states =
-((Map<String, Object>) m.get("states")).entrySet().stream()
+                          ((Map<String, Object>) m.get("states"))
+                              .entrySet().stream()
                                   .collect(
                                       Collectors.toMap(
                                           Map.Entry::getKey,
@@ -94,12 +94,14 @@ final class Decoder {
                       if (memoizedVersion.containsKey(versionInt)) {
                         version = memoizedVersion.get(versionInt);
                       } else {
-                        version = Bytes.asList(Ints.toByteArray(versionInt)).stream()
-                              .mapToInt(Byte::intValue)
-                              .toArray();
+                        version =
+                            Bytes.asList(Ints.toByteArray(versionInt)).stream()
+                                .mapToInt(Byte::intValue)
+                                .toArray();
                         memoizedVersion.put(versionInt, version);
                       }
-                      return new Block((String) m.get("name"), states, Collections.emptyMap(), null, version);
+                      return new Block(
+                          (String) m.get("name"), states, Collections.emptyMap(), null, version);
                     })
                 .toList();
 
@@ -126,32 +128,35 @@ final class Decoder {
         } else {
           Block basicBlock = blockPalette.get(blockPaletteIndex);
           Optional<Map<String, Object>> complexBlock =
-              Optional.ofNullable(blockPositionData.get(String.valueOf(i + volume * j))); // using flattened index
+              Optional.ofNullable(
+                  blockPositionData.get(String.valueOf(i + volume * j))); // using flattened index
 
           if (complexBlock.isEmpty()) {
             blocks.add(basicBlock);
             basicBlockIndices.add(blockPaletteIndex);
 
           } else {
-          MultiTypeMap<String> blockEntityData =
-              MultiTypeMap.fromMap(complexBlock
-                      .map(m -> (Map<String, Object>) m.get("block_entity_data")) // nullable
-                      .orElse(basicBlock.blockEntityData()), // default value
-                  TAG_TYPES);
+            MultiTypeMap<String> blockEntityData =
+                MultiTypeMap.fromMap(
+                    complexBlock
+                        .map(m -> (Map<String, Object>) m.get("block_entity_data")) // nullable
+                        .orElse(basicBlock.blockEntityData()), // default value
+                    TAG_TYPES);
 
-          Integer tickDelay = complexBlock
-                  .map(m -> (List<Map<String, Object>>) m.get("tick_queue_data")) // nullable
-                  .map(l -> l.get(0))
-                  .map(m -> (Integer) m.get("tick_delay"))
-                  .orElse(basicBlock.tickDelay()); // default value
+            Integer tickDelay =
+                complexBlock
+                    .map(m -> (List<Map<String, Object>>) m.get("tick_queue_data")) // nullable
+                    .map(l -> l.get(0))
+                    .map(m -> (Integer) m.get("tick_delay"))
+                    .orElse(basicBlock.tickDelay()); // default value
 
-          blocks.add(
-              new Block(
-                  basicBlock.name(),
-                  basicBlock.states(),
-                  blockEntityData,
-                  tickDelay,
-                  basicBlock.version()));
+            blocks.add(
+                new Block(
+                    basicBlock.name(),
+                    basicBlock.states(),
+                    blockEntityData,
+                    tickDelay,
+                    basicBlock.version()));
           }
         }
       }
