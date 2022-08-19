@@ -102,7 +102,7 @@ final class Decoder {
                         memoizedVersion.put(versionInt, version);
                       }
                       return new Block(
-                          (String) m.get("name"), states, Collections.emptyMap(), null, version);
+                          (String) m.get("name"), states, Collections.<String, Object>emptyMap(), null, version);
                     })
                 .toList();
 
