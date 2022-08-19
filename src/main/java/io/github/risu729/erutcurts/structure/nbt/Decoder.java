@@ -104,7 +104,7 @@ final class Decoder {
                       return new Block(
                           (String) m.get("name"),
                           states,
-                          Collections.<String, Object>emptyMap(),
+                          new MultiTypeMap<>();
                           null,
                           version);
                     })
