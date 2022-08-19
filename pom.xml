@@ -7,7 +7,7 @@
 
   <groupId>io.github.risu729</groupId>
   <artifactId>erutcurts</artifactId>
-  <version>0.10.1</version>
+  <version>0.10.2</version>
 
   <name>Erutcurts</name>
   <description>A Discord bot supports Minecraft Bedrock structures.</description>

@@ -30,6 +30,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import com.google.common.collect.Table;
+import com.google.common.collect.HashBasedTable;
 
 final class Decoder {
 
@@ -69,14 +71,15 @@ final class Decoder {
     var defaultPalette =
         (Map<String, Object>) ((Map<String, Object>) structure.get("palette")).get("default");
 
+    Map<Integer, int[]> memoizedVersion = new HashMap<>();
+
     List<BasicBlock> blockPalette =
         ((List<Map<String, Object>>) defaultPalette.get("block_palette"))
             .stream()
                 .map(
                     m -> {
                       MultiTypeMap<String> states =
-                          ((Map<String, Object>) m.get("states"))
-                              .entrySet().stream()
+((Map<String, Object>) m.get("states")).entrySet().stream()
                                   .collect(
                                       Collectors.toMap(
                                           Map.Entry::getKey,
@@ -86,11 +89,17 @@ final class Decoder {
                                                   : e.getValue(),
                                           (v1, v2) -> v1,
                                           () -> new MultiTypeMap<String>(Block.STATES_TYPES)));
-                      int[] version =
-                          Bytes.asList(Ints.toByteArray((int) m.get("version"))).stream()
+                      int versionInt = (int) m.get("version");
+                      int[] version;
+                      if (memoizedVersion.containsKey(versionInt)) {
+                        version = memoizedVersion.get(versionInt);
+                      } else {
+                        version = Bytes.asList(Ints.toByteArray(versionInt)).stream()
                               .mapToInt(Byte::intValue)
                               .toArray();
-                      return new BasicBlock((String) m.get("name"), states, version);
+                        memoizedVersion.put(versionInt, version);
+                      }
+                      return new Block((String) m.get("name"), states, Collections.emptyMap(), null, version);
                     })
                 .toList();
 
@@ -100,41 +109,64 @@ final class Decoder {
     final Map<Coordinate, Layer> blockIndices = new HashMap<>();
     List<Coordinate> coordinates = size.coordinates();
 
+    // memoizes if both blocks don't have blockPositionData
+    Table<Integer, Integer, Layer> memoizedLayer = HashBasedTable.create();
+
     for (int i = 0, volume = size.volume(); i < volume; i++) {
-      List<Block> blocks = Lists.newArrayList(null, null);
+      List<Integer> basicBlockIndices = new ArrayList<>();
+      List<Block> blocks = new ArrayList<>();
+
       for (int j = 0; j < 2; j++) {
         int blockPaletteIndex = originalBlockIndices.get(j).get(i);
-        if (blockPaletteIndex != -1) {
 
-          BasicBlock basicBlock = blockPalette.get(blockPaletteIndex);
-          Map<String, Object> complexBlock =
-              blockPositionData.get(String.valueOf(i + volume * j)); // using flattened index
+        if (blockPaletteIndex == -1) {
+          blocks.add(null);
+          basicBlockIndices.add(blockPaletteIndex);
 
+        } else {
+          Block basicBlock = blockPalette.get(blockPaletteIndex);
+          Optional<Map<String, Object>> complexBlock =
+              Optional.ofNullable(blockPositionData.get(String.valueOf(i + volume * j))); // using flattened index
+
+          if (complexBlock.isEmpty()) {
+            blocks.add(basicBlock);
+            basicBlockIndices.add(blockPaletteIndex);
+
+          } else {
           MultiTypeMap<String> blockEntityData =
-              MultiTypeMap.fromMap(
-                  Optional.ofNullable(complexBlock)
-                      .map(m -> (Map<String, Object>) m.get("block_entity_data"))
-                      .orElse(Collections.emptyMap()),
+              MultiTypeMap.fromMap(complexBlock
+                      .map(m -> (Map<String, Object>) m.get("block_entity_data")) // nullable
+                      .orElse(basicBlock.blockEntityData())), // default value
                   TAG_TYPES);
 
-          Integer tickDelay =
-              Optional.ofNullable(complexBlock)
-                  .map(m -> (List<Map<String, Object>>) m.get("tick_queue_data"))
+          Integer tickDelay = complexBlock
+                  .map(m -> (List<Map<String, Object>>) m.get("tick_queue_data")) // nullable
                   .map(l -> l.get(0))
                   .map(m -> (Integer) m.get("tick_delay"))
-                  .orElse(null);
+                  .orElse(basicBlock.tickDelay()); // default value
 
-          blocks.set(
-              j,
+          blocks.add(
               new Block(
                   basicBlock.name(),
                   basicBlock.states(),
                   blockEntityData,
                   tickDelay,
                   basicBlock.version()));
+          }
         }
       }
-      blockIndices.put(coordinates.get(i), new Layer(blocks));
+      Layer layer;
+      if (basicBlockIndices.size() == 2) {
+        if (memoizedLayer.contains(basicBlockIndices.get(0), basicBlockIndices.get(1))) {
+          layer = memoizedLayer.get(basicBlockIndices.get(0), basicBlockIndices.get(1));
+        } else {
+          layer = new Layer(blocks);
+          memoizedLayer.put(basicBlockIndices.get(0), basicBlockIndices.get(1), layer);
+        }
+      } else {
+        layer = new Layer(blocks);
+      }
+      blockIndices.put(coordinates.get(i), layer);
     }
 
     return new Structure(
@@ -144,8 +176,6 @@ final class Decoder {
         entities,
         structureWorldOrigin);
   }
-
-  private record BasicBlock(String name, MultiTypeMap<String> states, int[] version) {}
 
   private Decoder() {
     throw new AssertionError();
