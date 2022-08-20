@@ -38,7 +38,7 @@ public enum Command {
         .collect(MoreCollectors.toOptional());
   }
 
-  private final boolean isAdminOnly;
+  private final boolean isOnlyAdmin;
   private final Set<String> commands;
 
   Command(String... commands) {
@@ -49,8 +49,8 @@ public enum Command {
     this(false, includesConstantName, commands);
   }
 
-  Command(boolean isAdminOnly, boolean includesConstantName, String... commands) {
-    this.isAdminOnly = isAdminOnly;
+  Command(boolean isOnlyAdmin, boolean includesConstantName, String... commands) {
+    this.isOnlyAdmin = isOnlyAdmin;
     this.commands =
         Stream.concat(
                 Stream.ofNullable(includesConstantName ? this.name().replaceAll("_", "") : null),
@@ -61,8 +61,8 @@ public enum Command {
             .collect(Collectors.toUnmodifiableSet());
   }
 
-  public boolean isAdminOnly() {
-    return isAdminOnly;
+  public boolean isOnlyAdmin() {
+    return isOnlyAdmin;
   }
 
   public Set<String> getCommands() {

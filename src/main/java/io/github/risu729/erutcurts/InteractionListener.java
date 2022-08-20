@@ -38,12 +38,12 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.utils.TimeUtil;
+import io.github.risu729.erutcurts.command.MessageOperation;
+import io.github.risu729.erutcurts.command.AdminCommands;
 
-final class Listener extends ListenerAdapter {
+final class InteractionListener extends ListenerAdapter {
 
   private static final Duration WAIT_CACHE_DELETION = Duration.ofHours(1);
-
-  private final long adminUserID;
 
   private final PackageManager packageManager = new PackageManager();
 
@@ -51,21 +51,17 @@ final class Listener extends ListenerAdapter {
       new ConcurrentHashMap<>(); // key is the ID of sent message
   private final ScheduledExecutorService cacheDeleteScheduler = SchedulerUtil.newExitingScheduler();
 
-  public Listener(long adminUserID) {
-    this.adminUserID = adminUserID;
-  }
-
   @Override
   public void onMessageReceived(MessageReceivedEvent event) {
 
     final Message message = event.getMessage();
     final MessageChannel channel = event.getChannel();
     final boolean isPackageMode = packageManager.isPackageMode(event.getChannel());
-    final long userID = message.getAuthor().getIdLong();
-    final long selfUserID = message.getJDA().getSelfUser().getIdLong();
+    final long authorID = message.getAuthor().getIdLong();
+    final long selfUserID = Erutcurts.getJDA().getSelfUser().getIdLong();
 
     // ignore self messages
-    if (userID == selfUserID) {
+    if (authorID == selfUserID) {
       return;
     }
 
@@ -75,7 +71,7 @@ final class Listener extends ListenerAdapter {
       return;
     }
     final Command command = commandOptional.orElse(Command.AUTO_GENERATE);
-    if (command.isAdminOnly() && userID != adminUserID) {
+    if (command.isOnlyAdmin() && authorID != Erutcurts.ADMIN_USER_ID) {
       throw new UnsupportedOperationException(
           "This command is only available for admin: " + command);
     }
@@ -83,11 +79,9 @@ final class Listener extends ListenerAdapter {
     try {
       switch (command) {
         case DEBUG -> {
-          UtilCommands.replyDebugLog(message, this);
-          UtilCommands.replyDebugLog(
-              message, message.getJDA().getGuilds().stream().map(Guild::getName).toList());
+          AdminCommands.sendDebugLog(channel, this);
           try (Stream<Path> stream = Files.walk(Erutcurts.TEMP_DIR)) {
-            UtilCommands.replyDebugLog(message, stream.toList());
+            AdminCommands.sendDebugLog(channel, stream.toList());
           } catch (IOException e) {
             throw new UncheckedIOException(e);
           }
@@ -104,7 +98,7 @@ final class Listener extends ListenerAdapter {
                       throw new UncheckedIOException(e);
                     }
                   })
-              .forEach(s -> UtilCommands.replyDebugLog(message, s));
+              .forEach(s -> AdminCommands.sendDebugLog(channel, s));
           QuietFileUtil.delete(tempDir);
         }
 
@@ -114,12 +108,12 @@ final class Listener extends ListenerAdapter {
 
         case PACKAGE, PACKAGE_CONTINUE -> {
           packageManager.enablePackageMode(channel, command == Command.PACKAGE);
-          UtilCommands.reactCheckMark(message);
+          MessageOperation.reactCheckMark(message);
         }
 
         case CANCEL -> {
           packageManager.disablePackageMode(channel);
-          UtilCommands.reactCheckMark(message);
+          MessageOperation.reactCheckMark(message);
         }
 
         case GENERATE, AUTO_GENERATE -> {
@@ -201,7 +195,7 @@ final class Listener extends ListenerAdapter {
 
         case SINGLE -> {
           if (structureCaches.containsKey(message.getIdLong())) {
-            BehaviorCommands.replySingle(message, structureCaches.get(message.getIdLong()));
+            BehaviorCommand.replySingle(message, structureCaches.get(message.getIdLong()));
             return;
           }
           Path cacheDir = QuietFileUtil.createTempDir();
@@ -217,16 +211,16 @@ final class Listener extends ListenerAdapter {
           QuietFileUtil.delete(cacheDir);
         }
 
-        case OK, DELETE -> UtilCommands.deleteMessage(message);
+        case OK, DELETE -> MessageOperation.deleteMessage(message);
 
         case OK_LONG_STANDBY -> {
           packageManager.disablePackageMode(channel);
-          UtilCommands.deleteMessage(message);
+          MessageOperation.deleteMessage(message);
         }
 
         case DISMISS_LONG_STANDBY -> {
           packageManager.enablePackageMode(channel, false);
-          UtilCommands.deleteMessage(message);
+          MessageOperation.deleteMessage(message);
         }
 
         case CONTINUE_RESTART -> {
@@ -235,7 +229,7 @@ final class Listener extends ListenerAdapter {
             throw new UnsupportedOperationException("Continue is not yet available: " + button);
           }
           packageManager.enablePackageMode(channel, false);
-          UtilCommands.disableComponents(message, TemplateButton.CONTINUE_RESTART);
+          MessageOperation.disableComponents(message, TemplateButton.CONTINUE_RESTART);
         }
 
         case DETAIL_ERROR -> UtilCommands.replyStackTrace(message);

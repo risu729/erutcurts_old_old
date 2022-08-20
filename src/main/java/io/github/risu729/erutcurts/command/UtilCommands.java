@@ -66,9 +66,6 @@ public final class UtilCommands {
 
   private static final String STACK_TRACE_FILENAME = "stacktrace";
 
-  private static final String DEBUG_LOG_FILENAME = "debug_log.txt";
-  private static final int ATTACH_DEBUG_LOG_FILE_THRESHOLD = 100;
-
   public static void replyHelp(Message message) {
     checkNotNull(message);
     message
@@ -135,73 +132,6 @@ public final class UtilCommands {
         .setActionRows(STACK_TRACE_ACTION_ROW)
         .mentionRepliedUser(false)
         .queue();
-  }
-
-  public static void replyDebugLog(Message message, Object obj) {
-    checkNotNull(message);
-
-    var embedBuilder = new EmbedBuilder().setTitle("DEBUG").setColor(Color.BLACK);
-    String debugLog = String.valueOf(obj);
-    MessageAction messageAction;
-
-    if (debugLog.length() > ATTACH_DEBUG_LOG_FILE_THRESHOLD) {
-      Path tempDir = QuietFileUtil.createTempDir();
-      Path debugLogPath = tempDir.resolve(DEBUG_LOG_FILENAME);
-      try {
-        Files.writeString(debugLogPath, debugLog);
-      } catch (IOException e) {
-        throw new UncheckedIOException(e);
-      }
-      String footer = String.format("See \"%s\" for the full log.", DEBUG_LOG_FILENAME);
-
-      if (debugLog.length() > MessageEmbed.DESCRIPTION_MAX_LENGTH) {
-        debugLog = debugLog.substring(0, MessageEmbed.DESCRIPTION_MAX_LENGTH - 1);
-        footer = "This debug log is partially omitted. " + footer;
-      }
-
-      messageAction =
-          message
-              .replyEmbeds(embedBuilder.setDescription(debugLog).setFooter(footer).build())
-              .addFile(debugLogPath.toFile());
-      QuietFileUtil.delete(tempDir);
-    } else {
-      messageAction = message.replyEmbeds(embedBuilder.setDescription(debugLog).build());
-    }
-
-    messageAction.setActionRows(INFO_ACTION_ROW).mentionRepliedUser(false).queue();
-  }
-
-  public static void deleteMessage(Message message) {
-    checkNotNull(message);
-    Attachments.getSeparatedMessages(message).stream()
-        .map(Message::delete)
-        .forEach(AuditableRestAction::queue);
-  }
-
-  public static void reactCheckMark(Message message) {
-    checkNotNull(message);
-    message.addReaction(Emoji.fromUnicode("U+2705")).queue(); // white heavy check mark
-  }
-
-  public static void disableComponents(Message message, ActionComponent... components) {
-    checkNotNull(message);
-    checkArgument(components.length > 0);
-    checkArgument(Arrays.stream(components).allMatch(Objects::nonNull));
-
-    List<String> componentIDs =
-        Arrays.stream(components).map(ActionComponent::getId).distinct().toList();
-    UnaryOperator<ItemComponent> disableComponents =
-        i ->
-            (i instanceof ActionComponent a) && !a.isDisabled() && componentIDs.contains(a.getId())
-                ? a.asDisabled()
-                : i;
-    List<ActionRow> newActionRows =
-        message.getActionRows().stream()
-            .map(ActionRow::getComponents)
-            .map(l -> l.stream().map(disableComponents).toList())
-            .map(ActionRow::of)
-            .toList();
-    message.editMessageComponents(newActionRows).queue();
   }
 
   private UtilCommands() {
