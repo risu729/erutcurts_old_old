@@ -7,7 +7,6 @@
 
 package io.github.risu729.erutcurts;
 
-
 import io.github.risu729.erutcurts.command.AdminCommands;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.events.ReadyEvent;

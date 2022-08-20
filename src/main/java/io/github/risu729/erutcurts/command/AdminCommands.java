@@ -19,7 +19,6 @@ import java.nio.file.Path;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageChannel;
 import net.dv8tion.jda.api.entities.MessageEmbed;
-import net.dv8tion.jda.api.entities.PrivateChannel;
 
 public final class AdminCommands {
 
@@ -27,7 +26,9 @@ public final class AdminCommands {
   private static final int ATTACH_DEBUG_LOG_FILE_THRESHOLD = 512;
 
   public static void sendInfo(Object obj) {
-    Erutcurts.getJDA().getOpenPrivateChannelById(Erutcurts.ADMIN_USER_ID).queue(c -> sendInfo(c, obj));
+    Erutcurts.getJDA()
+        .getOpenPrivateChannelById(Erutcurts.ADMIN_USER_ID)
+        .queue(c -> sendInfo(c, obj));
   }
 
   public static void sendInfo(MessageChannel channel, Object obj) {
@@ -43,7 +44,9 @@ public final class AdminCommands {
   }
 
   public static void sendDebugLog(Object obj) {
-    Erutcurts.getJDA().getOpenPrivateChannelById(Erutcurts.ADMIN_USER_ID).queue(c -> sendDebugLog(c, obj));
+    Erutcurts.getJDA()
+        .getOpenPrivateChannelById(Erutcurts.ADMIN_USER_ID)
+        .queue(c -> sendDebugLog(c, obj));
   }
 
   public static void sendDebugLog(MessageChannel channel, Object obj) {
