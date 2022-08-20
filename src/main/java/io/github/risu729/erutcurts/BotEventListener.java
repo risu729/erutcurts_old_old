@@ -23,7 +23,8 @@ final class BotEventListener extends ListenerAdapter {
         String.format(
             "%s is Now Ready!\nJoining Guilds: %s",
             Erutcurts.SERVICE_NAME,
-            Erutcurts.getJDA().getGuilds().stream().map(Guild::getName).toList()));
+            // using event.getJDA instead of Erutcurts.getJDA because it might have not initialized yet
+            event.getJDA().getGuilds().stream().map(Guild::getName).toList()));
   }
 
   @Override

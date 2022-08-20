@@ -111,7 +111,7 @@ public final class Erutcurts {
   }
 
   public static JDA getJDA() {
-    checkState(jda != null, "jda is has not initialized yet");
+    checkState(jda != null, "jda has not initialized yet");
     return jda;
   }
 
