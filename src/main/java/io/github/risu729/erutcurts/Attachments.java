@@ -38,6 +38,7 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.requests.restaction.MessageAction;
 import net.dv8tion.jda.api.utils.FileProxy;
+import net.dv8tion.jda.api.JDA;
 
 public final class Attachments {
 

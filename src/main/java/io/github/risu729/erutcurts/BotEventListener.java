@@ -19,6 +19,7 @@ final class BotEventListener extends ListenerAdapter {
   @Override
   public void onReady(ReadyEvent event) {
     AdminCommands.sendInfo(
+      event.getJDA(),
         String.format(
             "%s is Now Ready!\nJoining Guilds: %s",
             Erutcurts.SERVICE_NAME,
@@ -28,6 +29,7 @@ final class BotEventListener extends ListenerAdapter {
   @Override
   public void onGuildJoin(GuildJoinEvent event) {
     AdminCommands.sendInfo(
+      event.getJDA(),
         "Joined a new Guild!\nName: %s, Owner: %s" + event.getGuild().getName(),
         event.getGuild().retrieveOwner().complete().getUser().getAsTag());
   }
@@ -35,6 +37,7 @@ final class BotEventListener extends ListenerAdapter {
   @Override
   public void onGuildLeave(GuildLeaveEvent event) {
     AdminCommands.sendInfo(
+      event.getJDA(),
         "Left a Guild.\nName: %s, Owner: %s" + event.getGuild().getName(),
         event.getGuild().getOwner().getUser().getAsTag());
   }
