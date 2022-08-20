@@ -7,34 +7,18 @@
 
 package io.github.risu729.erutcurts.command;
 
-import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import com.google.common.base.Throwables;
-import io.github.risu729.erutcurts.Attachments;
 import io.github.risu729.erutcurts.Erutcurts;
-import io.github.risu729.erutcurts.TemplateButton;
 import io.github.risu729.erutcurts.util.QuietFileUtil;
 import java.awt.Color;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.temporal.ChronoUnit;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
-import java.util.function.UnaryOperator;
 import net.dv8tion.jda.api.EmbedBuilder;
-import net.dv8tion.jda.api.entities.Message;
-import net.dv8tion.jda.api.entities.MessageEmbed;
-import net.dv8tion.jda.api.entities.emoji.Emoji;
-import net.dv8tion.jda.api.interactions.components.ActionComponent;
-import net.dv8tion.jda.api.interactions.components.ActionRow;
-import net.dv8tion.jda.api.interactions.components.ItemComponent;
-import net.dv8tion.jda.api.requests.restaction.AuditableRestAction;
-import net.dv8tion.jda.api.requests.restaction.MessageAction;
 import net.dv8tion.jda.api.entities.MessageChannel;
+import net.dv8tion.jda.api.entities.MessageEmbed;
 
 public final class AdminCommands {
 
@@ -47,10 +31,14 @@ public final class AdminCommands {
 
   public static void sendInfo(MessageChannel channel, Object obj) {
     checkNotNull(channel);
-    channel.sendMessageEmbeds(new EmbedBuilder().setTitle("Info")
-      .setColor(new Color(200, 150, 255)) // pale purple
-      .setDescription(String.valueOf(obj))
-      .build()).queue();
+    channel
+        .sendMessageEmbeds(
+            new EmbedBuilder()
+                .setTitle("Info")
+                .setColor(new Color(200, 150, 255)) // pale purple
+                .setDescription(String.valueOf(obj))
+                .build())
+        .queue();
   }
 
   public static void sendDebugLog(Object obj) {
@@ -78,9 +66,10 @@ public final class AdminCommands {
         footer = "This debug log is partially omitted. " + footer;
       }
 
-          channel
-              .sendMessageEmbeds(embedBuilder.setDescription(debugLog).setFooter(footer).build())
-              .addFile(debugLogPath.toFile()).queue();
+      channel
+          .sendMessageEmbeds(embedBuilder.setDescription(debugLog).setFooter(footer).build())
+          .addFile(debugLogPath.toFile())
+          .queue();
       QuietFileUtil.delete(tempDir);
     } else {
       channel.sendMessageEmbeds(embedBuilder.setDescription(debugLog).build()).queue();
