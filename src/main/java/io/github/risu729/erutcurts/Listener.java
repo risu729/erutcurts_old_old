@@ -47,7 +47,8 @@ final class Listener extends ListenerAdapter {
 
   private final PackageManager packageManager = new PackageManager();
 
-  private final Map<Long, List<Path>> structureCaches = new ConcurrentHashMap<>(); // key is the ID of sent message
+  private final Map<Long, List<Path>> structureCaches =
+      new ConcurrentHashMap<>(); // key is the ID of sent message
   private final ScheduledExecutorService cacheDeleteScheduler = SchedulerUtil.newExitingScheduler();
 
   public Listener(long adminUserID) {
@@ -75,7 +76,8 @@ final class Listener extends ListenerAdapter {
     }
     final Command command = commandOptional.orElse(Command.AUTO_GENERATE);
     if (command.isAdminOnly() && userID != adminUserID) {
-      throw new UnsupportedOperationException("This command is only available for admin: " + command);
+      throw new UnsupportedOperationException(
+          "This command is only available for admin: " + command);
     }
 
     try {
