@@ -37,6 +37,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.utils.TimeUtil;
+import io.github.risu729.erutcurts.structure.nbt.NBT;
 
 final class Listener extends ListenerAdapter {
 
@@ -80,9 +81,9 @@ final class Listener extends ListenerAdapter {
           }
         }
 
-        case NBT -> {
+        case SNBT -> {
           Path tempDir = QuietFileUtil.createTempDir();
-          Attachments.downloadAll(message, tempDir)
+          Attachments.downloadAll(message, tempDir).stream()
               .map(
                   p -> {
                     try {

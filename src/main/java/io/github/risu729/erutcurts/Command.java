@@ -18,7 +18,7 @@ import java.util.stream.Stream;
 
 public enum Command {
   DEBUG(true), // TODO: delete these
-  NBT(true),
+  SNBT(true),
   HELP("h"),
   INFO("i"),
   PACKAGE("p"),
