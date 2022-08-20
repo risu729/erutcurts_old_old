@@ -40,8 +40,6 @@ final class BotEventListener extends ListenerAdapter {
   public void onGuildLeave(GuildLeaveEvent event) {
     AdminCommands.sendInfo(
         event.getJDA(),
-        String.format(
-            "Left a Guild.\nName: %s, Owner: %s",
-            event.getGuild().getName(), event.getGuild().getOwner().getUser().getAsTag()));
+        String.format("Left a Guild.\nName: %s", event.getGuild().getName()));
   }
 }
