@@ -14,6 +14,7 @@ import io.github.risu729.erutcurts.command.AddonCommands;
 import io.github.risu729.erutcurts.command.BehaviorCommands;
 import io.github.risu729.erutcurts.command.UtilCommands;
 import io.github.risu729.erutcurts.structure.MCExtension;
+import io.github.risu729.erutcurts.structure.nbt.NBT;
 import io.github.risu729.erutcurts.util.QuietFileUtil;
 import io.github.risu729.erutcurts.util.SchedulerUtil;
 import java.io.IOException;
@@ -37,7 +38,6 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.utils.TimeUtil;
-import io.github.risu729.erutcurts.structure.nbt.NBT;
 
 final class Listener extends ListenerAdapter {
 
