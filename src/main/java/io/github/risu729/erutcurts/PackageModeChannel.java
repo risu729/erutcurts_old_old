@@ -41,7 +41,7 @@ final class PackageModeChannel {
   }
 
   public MessageChannel getChannel() {
-    return jda.getJDA().getChannelById(MessageChannel.class, id);
+    return jda.getChannelById(MessageChannel.class, id);
   }
 
   public void setSchedule(ScheduleType type, ScheduledFuture<?> schedule) {
