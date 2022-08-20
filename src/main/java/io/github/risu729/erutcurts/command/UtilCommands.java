@@ -44,6 +44,9 @@ public final class UtilCommands {
               "Last Restart",
               Erutcurts.LAST_RESTART.truncatedTo(ChronoUnit.SECONDS).toString(),
               true)
+          .addField("Java Version", Erutcurts.JAVA_VERSION, true)
+          .addField("Java Vendor", Erutcurts.JAVA_VENDOR, true)
+          .addField("OS", Erutcurts.OS_NAME, true)
           .build();
   private static final EmbedBuilder ERROR_EMBED_BUILDER =
       new EmbedBuilder().setTitle("ERROR").setColor(Color.RED);

@@ -29,23 +29,44 @@ import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.entities.Activity;
 import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.lingala.zip4j.ZipFile;
+import java.util.Properties;
 
 public final class Erutcurts {
 
   public static final String SERVICE_NAME = "Erutcurts";
-  public static final String VERSION = "0.10.6";
-  public static final Path TEMP_DIR =
-      Path.of(System.getProperty("java.io.tmpdir")).resolve(SERVICE_NAME);
-  public static final Path VANILLA_PACKS_DIR = TEMP_DIR.resolve("vanilla_packs");
-  public static final OffsetDateTime LAST_RESTART = OffsetDateTime.now(ZoneOffset.UTC);
+  public static final String VERSION = "0.11.0"
+  public static final String JAVA_VERSION;
+  public static final String JAVA_VENDOR;
+  public static final String OS_NAME;
+  public static final OffsetDateTime LAST_RESTART;
+
+  public static final Path TEMP_DIR;
+  public static final Path VANILLA_PACKS_DIR;
+
+  private static final String BOT_TOKEN;
+  public static final long ADMIN_USER_ID;
 
   private static final Path ZIP_VANILLA_PACKS_DIR =
       Path.of("src", "main", "resources", "vanilla_packs");
   private static final String[] PACK_TYPES = {"behavior", "resource"};
 
-  private static final Map<String, String> ENV = System.getenv();
-  private static final String BOT_TOKEN = checkNotNull(ENV.get("DISCORD_TOKEN"));
-  public static final long ADMIN_USER_ID = Long.parseLong(ENV.get("ADMIN_USER_ID"));
+  static {
+    Properties system = System.getProperties();
+
+    JAVA_VERSION = system.getProperty("java.version");
+    JAVA_VENDOR = system.getProperty("java.vendor");
+    OS_NAME = system.getProperty("os.name");
+
+    LAST_RESTART = OffsetDateTime.now(ZoneOffset.UTC);
+
+    TEMP_DIR = Path.of(system.getProperty("java.io.tmpdir")).resolve(SERVICE_NAME);
+    VANILLA_PACKS_DIR = TEMP_DIR.resolve("vanilla_packs");
+
+    Map<String, String> env = System.getenv();
+    
+    BOT_TOKEN = checkNotNull(env.get("DISCORD_TOKEN"));
+    ADMIN_USER_ID = Long.parseLong(checkNotNull(env.get("ADMIN_USER_ID")));
+  }
 
   public static void main(String[] args) {
 
