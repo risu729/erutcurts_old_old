@@ -97,7 +97,7 @@ public record Structure(
     static final Set<Class<?>> STATES_TYPES = Set.of(String.class, Integer.class, Boolean.class);
   }
 
-  public static Structure fromNBT(Path path) throws IOException {
-    return Decoder.fromNBT(path);
+  public static Structure fromNBT(Path nbt) throws IOException {
+    return Decoder.fromNBT(nbt);
   }
 }

@@ -82,17 +82,16 @@ final class Listener extends ListenerAdapter {
         }
 
         case NBT -> {
-          try {
-            UtilCommands.replyDebugLog(
-                message,
-                Structure.fromNBT(
-                    Attachments.downloadAll(message, QuietFileUtil.createTempDir()).get(0)));
-          } catch (IOException e) {
-            throw new UncheckedIOException(e);
-          }
-
-          // NBTTest.replySNBT(
-          //    message, Attachments.downloadAll(message, QuietFileUtil.createTempDir()).get(0));
+          Path tempDir = QuietFileUtil.createTempDir();
+          Attachments.downloadAll(message, tempDir)
+          .map(p -> {
+            try {
+              return NBT.convertToSNBT(p);
+            } catch (IOException e) {
+              throw new UncheckedIOException(e);
+            }
+          }).forEach(s -> UtilCommands.replyDebugLog(message, s));
+          QuietFileUtil.delete(tempDir);
         }
 
         case HELP -> UtilCommands.replyHelp(message);
