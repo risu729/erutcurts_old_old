@@ -26,7 +26,9 @@ public final class AdminCommands {
   private static final int ATTACH_DEBUG_LOG_FILE_THRESHOLD = 512;
 
   public static void sendInfo(Object obj) {
+    System.out.println("send info has invoked");
     Erutcurts.getJDA().openPrivateChannelById(Erutcurts.ADMIN_USER_ID).queue(c -> sendInfo(c, obj));
+    System.out.println("info queued");
   }
 
   public static void sendInfo(MessageChannel channel, Object obj) {
