@@ -8,7 +8,6 @@
 package io.github.risu729.erutcurts;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
 import com.google.common.collect.MoreCollectors;
 import com.google.common.io.MoreFiles;

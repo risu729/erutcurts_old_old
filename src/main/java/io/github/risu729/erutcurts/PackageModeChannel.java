@@ -25,7 +25,7 @@ final class PackageModeChannel {
     PACKAGE_MODE_TERMINATION;
   }
 
-private final JDA jda;
+  private final JDA jda;
   private final long id;
   private Map<ScheduleType, ScheduledFuture<?>> schedules =
       Collections.synchronizedMap(new EnumMap<>(ScheduleType.class));

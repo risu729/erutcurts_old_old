@@ -27,11 +27,15 @@ final class BotEventListener extends ListenerAdapter {
 
   @Override
   public void onGuildJoin(GuildJoinEvent event) {
-    AdminCommands.sendInfo("Joined a new Guild!\nName: %s, Owner: %s" + event.getGuild().getName(), event.getGuild().retrieveOwner().complete().getUser().getAsTag());
+    AdminCommands.sendInfo(
+        "Joined a new Guild!\nName: %s, Owner: %s" + event.getGuild().getName(),
+        event.getGuild().retrieveOwner().complete().getUser().getAsTag());
   }
 
   @Override
   public void onGuildLeave(GuildLeaveEvent event) {
-    AdminCommands.sendInfo("Left a Guild.\nName: %s, Owner: %s" + event.getGuild().getName(), event.getGuild().getOwner().getUser().getAsTag());
+    AdminCommands.sendInfo(
+        "Left a Guild.\nName: %s, Owner: %s" + event.getGuild().getName(),
+        event.getGuild().getOwner().getUser().getAsTag());
   }
 }

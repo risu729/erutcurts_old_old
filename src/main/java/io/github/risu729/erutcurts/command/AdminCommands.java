@@ -42,8 +42,7 @@ public final class AdminCommands {
   }
 
   public static void sendDebugLog(JDA jda, Object obj) {
-    jda.openPrivateChannelById(Erutcurts.ADMIN_USER_ID)
-        .queue(c -> sendDebugLog(c, obj));
+    jda.openPrivateChannelById(Erutcurts.ADMIN_USER_ID).queue(c -> sendDebugLog(c, obj));
   }
 
   public static void sendDebugLog(MessageChannel channel, Object obj) {
