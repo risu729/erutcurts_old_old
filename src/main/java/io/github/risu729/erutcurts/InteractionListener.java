@@ -57,7 +57,7 @@ final class InteractionListener extends ListenerAdapter {
     final MessageChannel channel = event.getChannel();
     final boolean isPackageMode = packageManager.isPackageMode(event.getChannel());
     final long authorID = message.getAuthor().getIdLong();
-    final long selfUserID = Erutcurts.getJDA().getSelfUser().getIdLong();
+    final long selfUserID = event.getJDA().getSelfUser().getIdLong();
 
     // ignore self messages
     if (authorID == selfUserID) {

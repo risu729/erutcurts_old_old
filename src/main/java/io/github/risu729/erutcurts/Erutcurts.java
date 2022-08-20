@@ -48,11 +48,10 @@ public final class Erutcurts {
   private static final String BOT_TOKEN = checkNotNull(ENV.get("DISCORD_TOKEN"));
   public static final long ADMIN_USER_ID = Long.parseLong(ENV.get("ADMIN_USER_ID"));
 
-  private static JDA jda;
-
   public static void main(String[] args) {
 
     // start bot
+    JDA jda;
     var interactionListener = new InteractionListener();
     var botEventListener = new BotEventListener();
     try {
@@ -108,11 +107,6 @@ public final class Erutcurts {
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
-  }
-
-  public static JDA getJDA() {
-    checkState(jda != null, "jda has not initialized yet");
-    return jda;
   }
 
   private Erutcurts() {

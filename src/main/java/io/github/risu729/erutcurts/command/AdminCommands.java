@@ -25,10 +25,8 @@ public final class AdminCommands {
   private static final String DEBUG_LOG_FILENAME = "debug_log.txt";
   private static final int ATTACH_DEBUG_LOG_FILE_THRESHOLD = 512;
 
-  public static void sendInfo(Object obj) {
-    System.out.println("send info has invoked");
-    Erutcurts.getJDA().openPrivateChannelById(Erutcurts.ADMIN_USER_ID).queue(c -> sendInfo(c, obj));
-    System.out.println("info queued");
+  public static void sendInfo(JDA jda, Object obj) {
+    jda.openPrivateChannelById(Erutcurts.ADMIN_USER_ID).queue(c -> sendInfo(c, obj));
   }
 
   public static void sendInfo(MessageChannel channel, Object obj) {
@@ -43,9 +41,8 @@ public final class AdminCommands {
         .queue();
   }
 
-  public static void sendDebugLog(Object obj) {
-    Erutcurts.getJDA()
-        .openPrivateChannelById(Erutcurts.ADMIN_USER_ID)
+  public static void sendDebugLog(JDA jda, Object obj) {
+    jda.openPrivateChannelById(Erutcurts.ADMIN_USER_ID)
         .queue(c -> sendDebugLog(c, obj));
   }
 

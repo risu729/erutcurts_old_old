@@ -122,7 +122,7 @@ public final class Attachments {
     checkArgument(actionRows.length >= 0);
     checkArgument(Arrays.stream(actionRows).allMatch(Objects::nonNull));
 
-    final long maxFileSize = Erutcurts.getJDA().getSelfUser().getAllowedFileSize();
+    final long maxFileSize = message.getJDA().getSelfUser().getAllowedFileSize();
     List<Integer> separationIndices =
         new LinkedList<>(); // indexes of until, inclusive, of each separated files
     int fileCount = 0;
@@ -188,7 +188,7 @@ public final class Attachments {
   public static List<Message> getSeparatedMessages(Message message) {
     checkNotNull(message);
 
-    long selfUserID = Erutcurts.getJDA().getSelfUser().getIdLong();
+    long selfUserID = message.getJDA().getSelfUser().getIdLong();
     if (message.getAuthor().getIdLong() != selfUserID) { // ignore non-self message
       return List.of(message);
     }

@@ -25,11 +25,13 @@ final class PackageModeChannel {
     PACKAGE_MODE_TERMINATION;
   }
 
+private final JDA jda;
   private final long id;
   private Map<ScheduleType, ScheduledFuture<?>> schedules =
       Collections.synchronizedMap(new EnumMap<>(ScheduleType.class));
 
   public PackageModeChannel(MessageChannel channel) {
+    this.jda = channel.getJDA();
     this.id = channel.getIdLong();
   }
 
@@ -38,7 +40,7 @@ final class PackageModeChannel {
   }
 
   public MessageChannel getChannel() {
-    return Erutcurts.getJDA().getChannelById(MessageChannel.class, id);
+    return jda.getJDA().getChannelById(MessageChannel.class, id);
   }
 
   public void setSchedule(ScheduleType type, ScheduledFuture<?> schedule) {
