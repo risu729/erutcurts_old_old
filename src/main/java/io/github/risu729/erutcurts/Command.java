@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public enum Command {
-  DEBUG(true), // TODO: delete these
+  DEBUG(true, true),
   SNBT(true),
   HELP("h"),
   INFO("i"),
@@ -38,17 +38,19 @@ public enum Command {
         .collect(MoreCollectors.toOptional());
   }
 
+  private final boolean isAdminOnly;
   private final Set<String> commands;
 
-  Command(boolean includesConstantName) {
-    this(includesConstantName, new String[0]);
-  }
-
   Command(String... commands) {
-    this(true, commands);
+    this(false, true, commands);
   }
 
   Command(boolean includesConstantName, String... commands) {
+    this(false, includesConstantName, commands);
+  }
+
+  Command(boolean isAdminOnly, boolean includesConstantName, String... commands) {
+    this.isAdminOnly = isAdminOnly;
     this.commands =
         Stream.concat(
                 Stream.ofNullable(includesConstantName ? this.name().replaceAll("_", "") : null),
@@ -57,6 +59,10 @@ public enum Command {
             .map(s -> s.toLowerCase(Locale.ENGLISH))
             .map(PREFIX::concat)
             .collect(Collectors.toUnmodifiableSet());
+  }
+
+  public boolean isAdminOnly() {
+    return isAdminOnly;
   }
 
   public Set<String> getCommands() {

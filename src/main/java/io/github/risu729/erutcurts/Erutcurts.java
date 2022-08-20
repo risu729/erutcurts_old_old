@@ -28,11 +28,12 @@ import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.entities.Activity;
 import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.lingala.zip4j.ZipFile;
+import java.util.Map;
 
 public final class Erutcurts {
 
   public static final String SERVICE_NAME = "Erutcurts";
-  public static final String VERSION = "0.10.3";
+  public static final String VERSION = "0.10.4";
   public static final Path TEMP_DIR =
       Path.of(System.getProperty("java.io.tmpdir")).resolve(SERVICE_NAME);
   public static final Path VANILLA_PACKS_DIR = TEMP_DIR.resolve("vanilla_packs");
@@ -42,15 +43,18 @@ public final class Erutcurts {
       Path.of("src", "main", "resources", "vanilla_packs");
   private static final String[] PACK_TYPES = {"behavior", "resource"};
 
+  private static final Map<String, String> ENV = System.getenv();
+  private static final String BOT_TOKEN = checkNotNull(ENV.get("DISCORD_TOKEN"));
+  private static final long ADMIN_USER_ID = Long.parseLong(ENV.get("DISCORD_TOKEN"));
+
   public static void main(String[] args) {
 
-    String botToken = checkNotNull(System.getenv().get("DISCORD_TOKEN"));
-
+    // start bot
     JDA jda;
-    var listener = new Listener();
+    var listener = new Listener(ADMIN_USER_ID);
     try {
       jda =
-          JDABuilder.createDefault(botToken)
+          JDABuilder.createDefault(BOT_TOKEN)
               .enableIntents(GatewayIntent.MESSAGE_CONTENT)
               .setActivity(Activity.playing(Command.HELP.getFullFormCommand().orElseThrow()))
               .addEventListeners(listener)
@@ -62,6 +66,7 @@ public final class Erutcurts {
       throw new RuntimeException(e);
     }
 
+    // add shutdown hook
     Runtime.getRuntime()
         .addShutdownHook(
             new Thread(
@@ -72,12 +77,14 @@ public final class Erutcurts {
                 },
                 "Shutdown Hook"));
 
+    // create tempDir
     try {
       Files.createDirectories(TEMP_DIR);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
 
+    // unzip vanilla packs to tempDir
     try (Stream<Path> stream = Files.list(ZIP_VANILLA_PACKS_DIR)) {
       List<Path> packs =
           stream

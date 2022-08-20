@@ -43,11 +43,16 @@ final class Listener extends ListenerAdapter {
 
   private static final Duration WAIT_CACHE_DELETION = Duration.ofHours(1);
 
+  private final long adminUserID;
+
   private final PackageManager packageManager = new PackageManager();
 
-  // key is the ID of sent message
-  private final Map<Long, List<Path>> structureCaches = new ConcurrentHashMap<>();
+  private final Map<Long, List<Path>> structureCaches = new ConcurrentHashMap<>(); // key is the ID of sent message
   private final ScheduledExecutorService cacheDeleteScheduler = SchedulerUtil.newExitingScheduler();
+
+  public Listener(long adminUserID) {
+    this.adminUserID = adminUserID;
+  }
 
   @Override
   public void onMessageReceived(MessageReceivedEvent event) {
@@ -55,18 +60,23 @@ final class Listener extends ListenerAdapter {
     final Message message = event.getMessage();
     final MessageChannel channel = event.getChannel();
     final boolean isPackageMode = packageManager.isPackageMode(event.getChannel());
+    final long userID = message.getAuthor().getIdLong();
+    final long selfUserID = message.getJDA().getSelfUser().getIdLong();
 
     // ignore self messages
-    long selfUserID = message.getJDA().getSelfUser().getIdLong();
-    if (message.getAuthor().getIdLong() == selfUserID) {
+    if (userID == selfUserID) {
       return;
     }
 
     Optional<Command> commandOptional = Command.fromString(message.getContentRaw());
+    // ignore non-command messages when package mode
     if (commandOptional.isEmpty() && isPackageMode) {
       return;
     }
     final Command command = commandOptional.orElse(Command.AUTO_GENERATE);
+    if (command.isAdminOnly() && userID != adminUserID) {
+      throw new UnsupportedOperationException("This command is only available for admin: " + command);
+    }
 
     try {
       switch (command) {
