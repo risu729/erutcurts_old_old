@@ -38,6 +38,7 @@ final class BotEventListener extends ListenerAdapter {
 
   private String getGuildBasicInfo(Guild guild) {
     return String.format(
-        "Name: %s, Owner: %s", guild.getName(), guild.retrieveOwner().complete().getUser().getAsTag());
+        "Name: %s, Owner: %s",
+        guild.getName(), guild.retrieveOwner().complete().getUser().getAsTag());
   }
 }
