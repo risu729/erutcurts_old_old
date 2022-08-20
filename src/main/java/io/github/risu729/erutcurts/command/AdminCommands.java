@@ -27,7 +27,7 @@ public final class AdminCommands {
   private static final int ATTACH_DEBUG_LOG_FILE_THRESHOLD = 512;
 
   public static void sendInfo(Object obj) {
-    sendInfo(openAdminPrivateChannel(), obj);
+    Erutcurts.getJDA().getOpenPrivateChannelById(Erutcurts.ADMIN_USER_ID).queue(c -> sendInfo(c, obj));
   }
 
   public static void sendInfo(MessageChannel channel, Object obj) {
@@ -43,7 +43,7 @@ public final class AdminCommands {
   }
 
   public static void sendDebugLog(Object obj) {
-    sendDebugLog(openAdminPrivateChannel(), obj);
+    Erutcurts.getJDA().getOpenPrivateChannelById(Erutcurts.ADMIN_USER_ID).queue(c -> sendDebugLog(c, obj));
   }
 
   public static void sendDebugLog(MessageChannel channel, Object obj) {
@@ -75,10 +75,6 @@ public final class AdminCommands {
     } else {
       channel.sendMessageEmbeds(embedBuilder.setDescription(debugLog).build()).queue();
     }
-  }
-
-  private static PrivateChannel openAdminPrivateChannel() {
-    return Erutcurts.getJDA().getUserById(Erutcurts.ADMIN_USER_ID).openPrivateChannel().complete();
   }
 
   private AdminCommands() {
