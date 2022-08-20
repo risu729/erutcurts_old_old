@@ -11,14 +11,11 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.github.steveice10.opennbt.NBTIO;
 import com.github.steveice10.opennbt.SNBTIO;
-import io.github.risu729.erutcurts.Attachments;
+import com.google.common.io.MoreFiles;
 import io.github.risu729.erutcurts.util.QuietFileUtil;
 import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Path;
 import java.nio.file.Files;
-import net.dv8tion.jda.api.entities.Message;
-import com.google.common.io.MoreFiles;
+import java.nio.file.Path;
 
 public final class NBT {
 

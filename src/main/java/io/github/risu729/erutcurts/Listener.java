@@ -14,7 +14,6 @@ import io.github.risu729.erutcurts.command.AddonCommands;
 import io.github.risu729.erutcurts.command.BehaviorCommands;
 import io.github.risu729.erutcurts.command.UtilCommands;
 import io.github.risu729.erutcurts.structure.MCExtension;
-import io.github.risu729.erutcurts.structure.nbt.Structure;
 import io.github.risu729.erutcurts.util.QuietFileUtil;
 import io.github.risu729.erutcurts.util.SchedulerUtil;
 import java.io.IOException;
@@ -84,13 +83,15 @@ final class Listener extends ListenerAdapter {
         case NBT -> {
           Path tempDir = QuietFileUtil.createTempDir();
           Attachments.downloadAll(message, tempDir)
-          .map(p -> {
-            try {
-              return NBT.convertToSNBT(p);
-            } catch (IOException e) {
-              throw new UncheckedIOException(e);
-            }
-          }).forEach(s -> UtilCommands.replyDebugLog(message, s));
+              .map(
+                  p -> {
+                    try {
+                      return NBT.convertToSNBT(p);
+                    } catch (IOException e) {
+                      throw new UncheckedIOException(e);
+                    }
+                  })
+              .forEach(s -> UtilCommands.replyDebugLog(message, s));
           QuietFileUtil.delete(tempDir);
         }
 
