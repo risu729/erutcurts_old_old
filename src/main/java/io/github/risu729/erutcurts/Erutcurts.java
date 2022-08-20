@@ -54,12 +54,13 @@ public final class Erutcurts {
 
     // start bot
     var interactionListener = new InteractionListener();
+    var botEventListener = new BotEventListener();
     try {
       jda =
           JDABuilder.createDefault(BOT_TOKEN)
               .enableIntents(GatewayIntent.MESSAGE_CONTENT)
               .setActivity(Activity.playing(Command.HELP.getFullFormCommand().orElseThrow()))
-              .addEventListeners(interactionListener)
+              .addEventListeners(interactionListener, botEventListener)
               .setEnableShutdownHook(
                   false) // disable shutdown hook of jda to define the order of hooks
               .build()
