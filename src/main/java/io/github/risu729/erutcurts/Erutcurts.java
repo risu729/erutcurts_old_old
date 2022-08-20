@@ -20,6 +20,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -29,7 +30,6 @@ import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.entities.Activity;
 import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.lingala.zip4j.ZipFile;
-import java.util.Properties;
 
 public final class Erutcurts {
 
@@ -63,7 +63,7 @@ public final class Erutcurts {
     VANILLA_PACKS_DIR = TEMP_DIR.resolve("vanilla_packs");
 
     Map<String, String> env = System.getenv();
-    
+
     BOT_TOKEN = checkNotNull(env.get("DISCORD_TOKEN"));
     ADMIN_USER_ID = Long.parseLong(checkNotNull(env.get("ADMIN_USER_ID")));
   }
