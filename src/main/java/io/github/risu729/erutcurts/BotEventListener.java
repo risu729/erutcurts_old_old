@@ -18,7 +18,6 @@ final class BotEventListener extends ListenerAdapter {
 
   @Override
   public void onReady(ReadyEvent event) {
-    System.out.println(
     AdminCommands.sendInfo(
         String.format(
             "%s is Now Ready!\nJoining Guilds: %s",
