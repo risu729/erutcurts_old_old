@@ -52,6 +52,7 @@ final class InteractionListener extends ListenerAdapter {
 
   @Override
   public void onMessageReceived(MessageReceivedEvent event) {
+    try {
 
     final Message message = event.getMessage();
     final MessageChannel channel = event.getChannel();
@@ -75,7 +76,6 @@ final class InteractionListener extends ListenerAdapter {
           "This command is only available for admin: " + command);
     }
 
-    try {
       switch (command) {
         case DEBUG -> {
           AdminCommands.sendDebugLog(channel, this);
@@ -179,6 +179,7 @@ final class InteractionListener extends ListenerAdapter {
 
   @Override
   public void onButtonInteraction(ButtonInteractionEvent event) {
+    try {
 
     // avoid "This interaction failed"
     event.deferEdit().queue();
@@ -188,7 +189,6 @@ final class InteractionListener extends ListenerAdapter {
 
     final TemplateButton button = TemplateButton.fromID(event.getComponentId()).orElseThrow();
 
-    try {
       switch (button) {
         case HELP -> UtilCommands.replyHelp(message);
 

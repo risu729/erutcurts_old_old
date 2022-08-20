@@ -31,7 +31,7 @@ final class BotEventListener extends ListenerAdapter {
     AdminCommands.sendInfo(
         event.getJDA(),
         String.format(
-            "Joined a new Guild!\nName: %s, Owner: %s",
+            "Joined %s(Owner: %s)",
             event.getGuild().getName(),
             event.getGuild().retrieveOwner().complete().getUser().getAsTag()));
   }
@@ -39,6 +39,6 @@ final class BotEventListener extends ListenerAdapter {
   @Override
   public void onGuildLeave(GuildLeaveEvent event) {
     AdminCommands.sendInfo(
-        event.getJDA(), String.format("Left a Guild.\nName: %s", event.getGuild().getName()));
+        event.getJDA(), String.format("Left %s", event.getGuild().getName()));
   }
 }
