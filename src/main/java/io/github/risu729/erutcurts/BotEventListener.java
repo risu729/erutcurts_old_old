@@ -48,7 +48,7 @@ final class BotEventListener extends ListenerAdapter {
 
   @Override
   public void onReady(ReadyEvent event) {
-    AdminCommands.sendInfo(String.format("%s is Now Ready!\nJoining Guilds: %s"), Erutcurts.SERVICE_NAME, Erutcurts.getJDA().getGuilds().stream().map(Guild::getName).toList());
+    AdminCommands.sendInfo(String.format("%s is Now Ready!\nJoining Guilds: %s", Erutcurts.SERVICE_NAME, Erutcurts.getJDA().getGuilds().stream().map(Guild::getName).toList()));
   }
 
   @Override
@@ -62,6 +62,6 @@ final class BotEventListener extends ListenerAdapter {
   }
 
   private String getGuildBasicInfo(Guild guild) {
-    return String.format("Name: %s, Owner: %s"), guild.getName(), guild.getOwner().getUser().getAsTag());
+    return String.format("Name: %s, Owner: %s", guild.getName(), guild.getOwner().getUser().getAsTag());
   }
 }
