@@ -27,7 +27,7 @@ public final class AdminCommands {
 
   public static void sendInfo(Object obj) {
     Erutcurts.getJDA()
-        .getOpenPrivateChannelById(Erutcurts.ADMIN_USER_ID)
+        .openPrivateChannelById(Erutcurts.ADMIN_USER_ID)
         .queue(c -> sendInfo(c, obj));
   }
 
@@ -45,7 +45,7 @@ public final class AdminCommands {
 
   public static void sendDebugLog(Object obj) {
     Erutcurts.getJDA()
-        .getOpenPrivateChannelById(Erutcurts.ADMIN_USER_ID)
+        .openPrivateChannelById(Erutcurts.ADMIN_USER_ID)
         .queue(c -> sendDebugLog(c, obj));
   }
 
