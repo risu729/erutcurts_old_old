@@ -54,27 +54,27 @@ final class InteractionListener extends ListenerAdapter {
   public void onMessageReceived(MessageReceivedEvent event) {
     try {
 
-    final Message message = event.getMessage();
-    final MessageChannel channel = event.getChannel();
-    final boolean isPackageMode = packageManager.isPackageMode(event.getChannel());
-    final long authorID = message.getAuthor().getIdLong();
-    final long selfUserID = event.getJDA().getSelfUser().getIdLong();
+      final Message message = event.getMessage();
+      final MessageChannel channel = event.getChannel();
+      final boolean isPackageMode = packageManager.isPackageMode(event.getChannel());
+      final long authorID = message.getAuthor().getIdLong();
+      final long selfUserID = event.getJDA().getSelfUser().getIdLong();
 
-    // ignore self messages
-    if (authorID == selfUserID) {
-      return;
-    }
+      // ignore self messages
+      if (authorID == selfUserID) {
+        return;
+      }
 
-    Optional<Command> commandOptional = Command.fromString(message.getContentRaw());
-    // ignore non-command messages when package mode
-    if (commandOptional.isEmpty() && isPackageMode) {
-      return;
-    }
-    final Command command = commandOptional.orElse(Command.AUTO_GENERATE);
-    if (command.isOnlyAdmin() && authorID != Erutcurts.ADMIN_USER_ID) {
-      throw new UnsupportedOperationException(
-          "This command is only available for admin: " + command);
-    }
+      Optional<Command> commandOptional = Command.fromString(message.getContentRaw());
+      // ignore non-command messages when package mode
+      if (commandOptional.isEmpty() && isPackageMode) {
+        return;
+      }
+      final Command command = commandOptional.orElse(Command.AUTO_GENERATE);
+      if (command.isOnlyAdmin() && authorID != Erutcurts.ADMIN_USER_ID) {
+        throw new UnsupportedOperationException(
+            "This command is only available for admin: " + command);
+      }
 
       switch (command) {
         case DEBUG -> {
@@ -181,13 +181,13 @@ final class InteractionListener extends ListenerAdapter {
   public void onButtonInteraction(ButtonInteractionEvent event) {
     try {
 
-    // avoid "This interaction failed"
-    event.deferEdit().queue();
+      // avoid "This interaction failed"
+      event.deferEdit().queue();
 
-    final Message message = event.getMessage();
-    final MessageChannel channel = event.getChannel();
+      final Message message = event.getMessage();
+      final MessageChannel channel = event.getChannel();
 
-    final TemplateButton button = TemplateButton.fromID(event.getComponentId()).orElseThrow();
+      final TemplateButton button = TemplateButton.fromID(event.getComponentId()).orElseThrow();
 
       switch (button) {
         case HELP -> UtilCommands.replyHelp(message);
