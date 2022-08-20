@@ -194,7 +194,7 @@ final class InteractionListener extends ListenerAdapter {
 
         case SINGLE -> {
           if (structureCaches.containsKey(message.getIdLong())) {
-            BehaviorCommand.replySingle(message, structureCaches.get(message.getIdLong()));
+            BehaviorCommands.replySingle(message, structureCaches.get(message.getIdLong()));
             return;
           }
           Path cacheDir = QuietFileUtil.createTempDir();

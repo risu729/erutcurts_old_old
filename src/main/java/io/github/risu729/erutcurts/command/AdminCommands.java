@@ -18,6 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageChannel;
+import net.dv8tion.jda.api.entities.PrivateChannel;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 
 public final class AdminCommands {
