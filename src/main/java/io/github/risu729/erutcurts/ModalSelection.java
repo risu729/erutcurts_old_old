@@ -69,8 +69,8 @@ public enum ModalSelection {
     return selectMenu;
   }
 
-  public <Modal> getModals() {
-    return modals.values();
+  public List<Modal> getModals() {
+    return List.copyOf(modals.values());
   }
 
   public void replyModal(SelectMenuInteractionEvent event) {
