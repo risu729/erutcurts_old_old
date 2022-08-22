@@ -81,8 +81,6 @@ public enum ModalSelection {
     checkArgument(event.getComponentId().equals(selectMenu.getId()));
     List<String> values = event.getValues();
     checkState(values.size() == 1);
-
-    String optionValue = values.get(0);
-    event.replyModal(modals.get(optionValue)).queue();
+    event.replyModal(modals.get(values.get(0))).queue();
   }
 }
