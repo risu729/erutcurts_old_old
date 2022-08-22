@@ -27,7 +27,7 @@ import net.dv8tion.jda.api.interactions.components.ActionRow;
 
 public final class AddonCommands {
 
-  private static final ActionRow INDEX_ACTION_ROW =
+  private static final ActionRow INDEX_BUTTONS =
       ActionRow.of(TemplateButton.DELETE, TemplateButton.HELP);
   private static final Joiner STRUCTURE_NAME_JOINER = Joiner.on("\n");
 
@@ -49,7 +49,7 @@ public final class AddonCommands {
     }
     message
         .replyEmbeds(builder.build())
-        .setComponents(INDEX_ACTION_ROW)
+        .setComponents(INDEX_BUTTONS)
         .mentionRepliedUser(false)
         .queue();
   }

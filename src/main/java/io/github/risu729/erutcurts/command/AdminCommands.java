@@ -27,6 +27,8 @@ public final class AdminCommands {
   private static final String DEBUG_LOG_FILENAME = "debug_log.txt";
   private static final int ATTACH_DEBUG_LOG_FILE_THRESHOLD = 512;
 
+  private static final Color PALE_PURPLE = new Color(200, 150, 255);
+
   public static void sendInfo(JDA jda, Object obj) {
     jda.openPrivateChannelById(Erutcurts.ADMIN_USER_ID).queue(c -> sendInfo(c, obj));
   }
@@ -37,7 +39,7 @@ public final class AdminCommands {
         .sendMessageEmbeds(
             new EmbedBuilder()
                 .setTitle("Info")
-                .setColor(new Color(200, 150, 255)) // pale purple
+                .setColor(PALE_PURPLE)
                 .setDescription(String.valueOf(obj))
                 .build())
         .queue();

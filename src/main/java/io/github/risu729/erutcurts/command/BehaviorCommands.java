@@ -29,10 +29,10 @@ import net.dv8tion.jda.api.interactions.components.ActionRow;
 
 public final class BehaviorCommands {
 
-  private static final ActionRow MULTI_ACTION_ROW =
+  private static final ActionRow MULTI_BUTTONS =
       ActionRow.of(
           TemplateButton.SINGLE, TemplateButton.INDEX, TemplateButton.DELETE, TemplateButton.HELP);
-  private static final ActionRow SINGLE_ACTION_ROW =
+  private static final ActionRow SINGLE_BUTTONS =
       ActionRow.of(TemplateButton.INDEX, TemplateButton.DELETE, TemplateButton.HELP);
 
   public static Message replyMulti(Message message, Collection<Path> structures) {
@@ -50,7 +50,7 @@ public final class BehaviorCommands {
     }
     var result =
         Attachments.replySingleFile(
-            message, packPath, structures.size() == 1 ? SINGLE_ACTION_ROW : MULTI_ACTION_ROW);
+            message, packPath, structures.size() == 1 ? SINGLE_BUTTONS : MULTI_BUTTONS);
     QuietFileUtil.delete(tempDir);
     return result;
   }
@@ -97,7 +97,7 @@ public final class BehaviorCommands {
         throw new UncheckedIOException(e);
       }
     }
-    var result = Attachments.replyFiles(message, packPaths, SINGLE_ACTION_ROW);
+    var result = Attachments.replyFiles(message, packPaths, SINGLE_BUTTONS);
     QuietFileUtil.delete(tempDir);
     return result;
   }

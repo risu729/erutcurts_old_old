@@ -39,6 +39,12 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.utils.TimeUtil;
+import net.dv8tion.jda.api.events.interaction.component.SelectMenuInteractionEvent;
+import net.dv8tion.jda.api.interactions.components.Modal;
+import net.dv8tion.jda.api.interactions.components.text.TextInput;
+import net.dv8tion.jda.api.interactions.components.text.TextInputStyle;
+import com.google.common.collect.MoreCollectors;
+import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 
 final class InteractionListener extends ListenerAdapter {
 
@@ -235,7 +241,35 @@ final class InteractionListener extends ListenerAdapter {
 
         default -> throw new UnsupportedOperationException("Unsuppported Button: " + button);
       }
-    } catch (RuntimeException e) {
+    } catch (RuntimeException | Error e) {
+      UtilCommands.replyError(event.getMessage(), e);
+      throw e;
+    }
+  }
+
+  @Override
+  public void onSelectMenuInteraction(SelectMenuInteractionEvent event) {
+    try {
+      if (event.getComponentId().equals(ModalSelection.CONTACT.getSelectMenuID())) {
+         ModalSelection.CONTACT.replyModal(event);
+      } else {
+        throw new UnsupportedOperationException("Unsupported Select Menu: " + event.getComponent());
+      }
+
+    } catch (RuntimeException | Error e) {
+      UtilCommands.replyError(event.getMessage(), e);
+      throw e;
+    }
+  }
+
+  @Override
+  public void onModalInteraction(ModalInteractionEvent event) {
+    try {
+      // avoid "This interaction failed"
+      event.deferEdit().queue();
+
+      AdminCommands.sendInfo(event.getJDA(), event.getValues());
+    } catch (RuntimeException | Error e) {
       UtilCommands.replyError(event.getMessage(), e);
       throw e;
     }

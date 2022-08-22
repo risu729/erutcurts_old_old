@@ -27,6 +27,8 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.utils.FileUpload;
+import net.dv8tion.jda.api.interactions.components.selections.SelectMenu;
+import io.github.risu729.erutcurts.ModalSelection;
 
 public final class UtilCommands {
 
@@ -52,12 +54,12 @@ public final class UtilCommands {
   private static final EmbedBuilder ERROR_EMBED_BUILDER =
       new EmbedBuilder().setTitle("ERROR").setColor(Color.RED);
 
-  private static final ActionRow HELP_ACTION_ROW =
+  private static final ActionRow HELP_BUTTONS =
       ActionRow.of(TemplateButton.DELETE, TemplateButton.HELP_URL);
-  private static final ActionRow INFO_ACTION_ROW = ActionRow.of(TemplateButton.DELETE);
-  private static final ActionRow ERROR_ACTION_ROW =
+  private static final ActionRow INFO_BUTTONS = ActionRow.of(TemplateButton.DELETE);
+  private static final ActionRow ERROR_BUTTONS =
       ActionRow.of(TemplateButton.OK, TemplateButton.DETAIL_ERROR, TemplateButton.HELP);
-  private static final ActionRow STACK_TRACE_ACTION_ROW =
+  private static final ActionRow STACK_TRACE_BUTTONS =
       ActionRow.of(TemplateButton.OK, TemplateButton.HELP);
 
   private static final String STACK_TRACE_FILENAME = "stacktrace";
@@ -66,7 +68,7 @@ public final class UtilCommands {
     checkNotNull(message);
     message
         .replyEmbeds(HELP_EMBED)
-        .setComponents(HELP_ACTION_ROW)
+        .setComponents(ModalSelection.CONTACT, HELP_BUTTONS)
         .mentionRepliedUser(false)
         .queue();
   }
@@ -77,7 +79,7 @@ public final class UtilCommands {
     long time = System.currentTimeMillis();
     message
         .replyEmbeds(INFO_EMBED)
-        .setComponents(INFO_ACTION_ROW)
+        .setComponents(INFO_BUTTONS)
         .mentionRepliedUser(false)
         .queue(
             m ->
@@ -104,7 +106,7 @@ public final class UtilCommands {
         .replyEmbeds(
             new EmbedBuilder(ERROR_EMBED_BUILDER).setDescription(throwable.toString()).build())
         .setFiles(FileUpload.fromData(stackTrace))
-        .setComponents(ERROR_ACTION_ROW)
+        .setComponents(ERROR_BUTTONS)
         .mentionRepliedUser(false)
         .queue();
     QuietFileUtil.delete(tempDir);
@@ -125,7 +127,7 @@ public final class UtilCommands {
     }
     message
         .replyEmbeds(new EmbedBuilder(ERROR_EMBED_BUILDER).setDescription(stackTrace).build())
-        .setComponents(STACK_TRACE_ACTION_ROW)
+        .setComponents(STACK_TRACE_BUTTONS)
         .mentionRepliedUser(false)
         .queue();
   }
