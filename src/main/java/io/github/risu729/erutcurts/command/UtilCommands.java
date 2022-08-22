@@ -67,7 +67,7 @@ public final class UtilCommands {
     checkNotNull(message);
     message
         .replyEmbeds(HELP_EMBED)
-        .setComponents(ModalSelection.CONTACT, HELP_BUTTONS)
+        .setComponents(ActionRow.of(ModalSelection.CONTACT.getSelectMenu()), HELP_BUTTONS)
         .mentionRepliedUser(false)
         .queue();
   }

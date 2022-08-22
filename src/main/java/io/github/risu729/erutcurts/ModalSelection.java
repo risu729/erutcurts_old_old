@@ -13,7 +13,7 @@ import static com.google.common.base.Preconditions.checkState;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.funciton.UnaryOperator;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import net.dv8tion.jda.api.events.interaction.component.SelectMenuInteractionEvent;
 import net.dv8tion.jda.api.interactions.components.Modal;
@@ -28,25 +28,24 @@ public enum ModalSelection {
       Modal.create("question", "Question")
           .addActionRows(
               TextInput.create("description", "Description", TextInputStyle.PARAGRAPH)
-                  .setPlaceHolder("What is your question?")
+                  .setPlaceholder("What is your question?")
                   .build())
           .build(),
       Modal.create("bugReport", "Bug Report")
           .addActionRows(
               TextInput.create("description", "Description", TextInputStyle.PARAGRAPH)
-                  .setPlaceHolder("Describe the bug.")
+                  .setPlaceholder("Describe the bug.")
                   .build())
           .build(),
       Modal.create("featureRequest", "Feature Request")
           .addActionRows(
               TextInput.create("description", "Description", TextInputStyle.PARAGRAPH)
-                  .setPlaceHolder("Describe the feature.")
+                  .setPlaceholder("Describe the feature.")
                   .build())
           .build());
 
   private final SelectMenu selectMenu;
-  private final Map<String, Modal>
-      modals; // key is id of modal, which is also value of select option
+  private final Map<String, Modal> modals; // key is id of modal (also value of select option)
 
   ModalSelection(Modal... modals) {
     this(null, modals);
@@ -59,7 +58,7 @@ public enum ModalSelection {
     List<SelectOption> options =
         this.modals.values().stream().map(m -> SelectOption.of(m.getTitle(), m.getId())).toList();
     this.selectMenu =
-        SelectMenu.create(name()).setPlaceHolder(selectMenuPlaceHolder).addOptions(options).build();
+        SelectMenu.create(name()).setPlaceholder(selectMenuPlaceHolder).addOptions(options).build();
   }
 
   public String getSelectMenuID() {
@@ -70,8 +69,8 @@ public enum ModalSelection {
     return selectMenu;
   }
 
-  public List<Modal> getModals() {
-    return modals;
+  public <Modal> getModals() {
+    return modals.values();
   }
 
   public void replyModal(SelectMenuInteractionEvent event) {
@@ -80,6 +79,6 @@ public enum ModalSelection {
     checkState(values.size() == 1);
 
     String optionValue = values.get(0);
-    event.reply(modals.get(modals.get(optionValue))).queue();
+    event.replyModal(modals.get(modals.get(optionValue))).queue();
   }
 }
