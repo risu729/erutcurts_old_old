@@ -26,22 +26,22 @@ public enum ModalSelection {
   CONTACT(
       "Contact to Bot Admin.",
       Modal.create("question", "Question")
-          .addActionRows(
+          .addActionRows(ActionRow.of(
               TextInput.create("description", "Description", TextInputStyle.PARAGRAPH)
                   .setPlaceholder("What is your question?")
-                  .build())
+                  .build()))
           .build(),
       Modal.create("bugReport", "Bug Report")
-          .addActionRows(
+          .addActionRows(ActionRow.of(
               TextInput.create("description", "Description", TextInputStyle.PARAGRAPH)
                   .setPlaceholder("Describe the bug.")
-                  .build())
+                  .build()))
           .build(),
       Modal.create("featureRequest", "Feature Request")
-          .addActionRows(
+          .addActionRows(ActionRow.of(
               TextInput.create("description", "Description", TextInputStyle.PARAGRAPH)
                   .setPlaceholder("Describe the feature.")
-                  .build())
+                  .build()))
           .build());
 
   private final SelectMenu selectMenu;
