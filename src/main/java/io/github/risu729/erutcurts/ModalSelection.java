@@ -83,6 +83,6 @@ public enum ModalSelection {
     checkState(values.size() == 1);
 
     String optionValue = values.get(0);
-    event.replyModal(modals.get(modals.get(optionValue))).queue();
+    event.replyModal(modals.get(optionValue)).queue();
   }
 }
