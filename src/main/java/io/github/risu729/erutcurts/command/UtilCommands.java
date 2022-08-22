@@ -26,6 +26,7 @@ import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
+import net.dv8tion.jda.api.utils.FileUpload;
 
 public final class UtilCommands {
 
@@ -65,7 +66,7 @@ public final class UtilCommands {
     checkNotNull(message);
     message
         .replyEmbeds(HELP_EMBED)
-        .setActionRows(HELP_ACTION_ROW)
+        .setComponents(HELP_ACTION_ROW)
         .mentionRepliedUser(false)
         .queue();
   }
@@ -76,7 +77,7 @@ public final class UtilCommands {
     long time = System.currentTimeMillis();
     message
         .replyEmbeds(INFO_EMBED)
-        .setActionRows(INFO_ACTION_ROW)
+        .setComponents(INFO_ACTION_ROW)
         .mentionRepliedUser(false)
         .queue(
             m ->
@@ -102,8 +103,8 @@ public final class UtilCommands {
     message
         .replyEmbeds(
             new EmbedBuilder(ERROR_EMBED_BUILDER).setDescription(throwable.toString()).build())
-        .addFile(stackTrace.toFile())
-        .setActionRows(ERROR_ACTION_ROW)
+        .setFiles(FileUpload.fromData(stackTrace))
+        .setComponents(ERROR_ACTION_ROW)
         .mentionRepliedUser(false)
         .queue();
     QuietFileUtil.delete(tempDir);
@@ -124,7 +125,7 @@ public final class UtilCommands {
     }
     message
         .replyEmbeds(new EmbedBuilder(ERROR_EMBED_BUILDER).setDescription(stackTrace).build())
-        .setActionRows(STACK_TRACE_ACTION_ROW)
+        .setComponents(STACK_TRACE_ACTION_ROW)
         .mentionRepliedUser(false)
         .queue();
   }

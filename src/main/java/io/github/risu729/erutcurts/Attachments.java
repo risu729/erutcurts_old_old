@@ -36,8 +36,9 @@ import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
-import net.dv8tion.jda.api.requests.restaction.MessageAction;
+import net.dv8tion.jda.api.requests.restaction.MessageCreateAction;
 import net.dv8tion.jda.api.utils.FileProxy;
+import net.dv8tion.jda.api.utils.FileUpload;
 
 public final class Attachments {
 
@@ -163,7 +164,7 @@ public final class Attachments {
           fromIndex + 1 == untilIndex
               ? String.format("%d / %d", fromIndex + 1, files.size())
               : String.format("%d ~ %d / %d", fromIndex + 1, untilIndex, files.size());
-      MessageAction messageAction =
+      MessageCreateAction messageCreateAction =
           (sentMessages.isEmpty()
                   ? message
                   : sentMessages.get(
@@ -172,15 +173,14 @@ public final class Attachments {
                   new EmbedBuilder(COUNT_EMBED_BUILDER).setTitle(count).setFooter(id).build())
               .mentionRepliedUser(false);
       if (messageAmount == 1) { // clear count embed if message amount is only 1
-        messageAction.setEmbeds(Collections.emptyList());
+        messageCreateAction.setEmbeds(Collections.emptyList());
       }
       if (i == messageAmount - 1) { // add actionrows to final message
-        messageAction.setActionRows(actionRows);
+        messageCreateAction.setComponents(actionRows);
       }
       files.subList(fromIndex, untilIndex).stream()
-          .map(Path::toFile)
-          .forEach(messageAction::addFile);
-      sentMessages.add(messageAction.complete());
+          .map(FileUpload::fromData)
+          .collect(Collectors.collectingAndThen(Collectors.toList(), messageCreateAction::setFiles));
     }
     return sentMessages;
   }

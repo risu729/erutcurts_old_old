@@ -106,7 +106,7 @@ final class PackageManager {
               packageModeChannel
                   .getChannel()
                   .sendMessageEmbeds(LONG_STANDBY_EMBED)
-                  .setActionRows(LONG_STANDBY_ACTION_ROW)
+                  .setComponents(LONG_STANDBY_ACTION_ROW)
                   .mentionRepliedUser(false)
                   .queue();
               packageModeChannel.setSchedule(
@@ -154,7 +154,7 @@ final class PackageManager {
         .forEach(
             c ->
                 c.sendMessageEmbeds(RESTART_EMBED)
-                    .setActionRows(RESTART_ACTION_ROW)
+                    .setComponents(RESTART_ACTION_ROW)
                     .mentionRepliedUser(false)
                     .complete());
   }

@@ -49,7 +49,7 @@ public final class AddonCommands {
     }
     message
         .replyEmbeds(builder.build())
-        .setActionRows(INDEX_ACTION_ROW)
+        .setComponents(INDEX_ACTION_ROW)
         .mentionRepliedUser(false)
         .queue();
   }

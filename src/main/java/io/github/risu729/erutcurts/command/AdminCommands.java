@@ -20,6 +20,7 @@ import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.entities.MessageChannel;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import net.dv8tion.jda.api.utils.FileUpload;
 
 public final class AdminCommands {
 
@@ -69,7 +70,7 @@ public final class AdminCommands {
 
       channel
           .sendMessageEmbeds(embedBuilder.setDescription(debugLog).setFooter(footer).build())
-          .addFile(debugLogPath.toFile())
+          .setFiles(FileUpload.fromData(debugLogPath))
           .queue();
       QuietFileUtil.delete(tempDir);
     } else {
