@@ -13,6 +13,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import com.google.common.base.Throwables;
 import io.github.risu729.erutcurts.Attachments;
 import io.github.risu729.erutcurts.Erutcurts;
+import io.github.risu729.erutcurts.ModalSelection;
 import io.github.risu729.erutcurts.TemplateButton;
 import io.github.risu729.erutcurts.util.QuietFileUtil;
 import java.awt.Color;
@@ -27,8 +28,6 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.utils.FileUpload;
-import net.dv8tion.jda.api.interactions.components.selections.SelectMenu;
-import io.github.risu729.erutcurts.ModalSelection;
 
 public final class UtilCommands {
 

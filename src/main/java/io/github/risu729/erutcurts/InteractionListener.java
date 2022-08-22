@@ -35,16 +35,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageChannel;
+import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import net.dv8tion.jda.api.events.interaction.component.SelectMenuInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.utils.TimeUtil;
-import net.dv8tion.jda.api.events.interaction.component.SelectMenuInteractionEvent;
-import net.dv8tion.jda.api.interactions.components.Modal;
-import net.dv8tion.jda.api.interactions.components.text.TextInput;
-import net.dv8tion.jda.api.interactions.components.text.TextInputStyle;
-import com.google.common.collect.MoreCollectors;
-import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 
 final class InteractionListener extends ListenerAdapter {
 
@@ -251,7 +247,7 @@ final class InteractionListener extends ListenerAdapter {
   public void onSelectMenuInteraction(SelectMenuInteractionEvent event) {
     try {
       if (event.getComponentId().equals(ModalSelection.CONTACT.getSelectMenuID())) {
-         ModalSelection.CONTACT.replyModal(event);
+        ModalSelection.CONTACT.replyModal(event);
       } else {
         throw new UnsupportedOperationException("Unsupported Select Menu: " + event.getComponent());
       }
