@@ -180,7 +180,8 @@ public final class Attachments {
       }
       files.subList(fromIndex, untilIndex).stream()
           .map(FileUpload::fromData)
-          .collect(Collectors.collectingAndThen(Collectors.toList(), messageCreateAction::setFiles));
+          .collect(
+              Collectors.collectingAndThen(Collectors.toList(), messageCreateAction::setFiles));
     }
     return sentMessages;
   }
