@@ -264,7 +264,7 @@ final class InteractionListener extends ListenerAdapter {
       // avoid "This interaction failed"
       event.deferEdit().queue();
 
-      AdminCommands.sendInfo(event.getJDA(), event.getValues());
+      AdminCommands.sendInfo(event.getJDA(), event.getValues().get(0).getAsString());
     } catch (RuntimeException | Error e) {
       UtilCommands.replyError(event.getMessage(), e);
       throw e;
