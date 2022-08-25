@@ -23,12 +23,12 @@ final class PackageModeChannel {
 
   public enum ScheduleType {
     LONG_STANDBY_ALERT,
-    PACKAGE_MODE_TERMINATION;
+    PACKAGE_MODE_TERMINATION
   }
 
   private final JDA jda;
   private final long id;
-  private Map<ScheduleType, ScheduledFuture<?>> schedules =
+  private final Map<ScheduleType, ScheduledFuture<?>> schedules =
       Collections.synchronizedMap(new EnumMap<>(ScheduleType.class));
 
   public PackageModeChannel(MessageChannel channel) {

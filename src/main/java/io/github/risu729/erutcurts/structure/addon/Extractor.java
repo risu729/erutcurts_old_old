@@ -46,7 +46,7 @@ final class Extractor {
     builder.packIcon(packDir.resolve(Pack.PACK_ICON_FILE));
     try (Stream<Path> structures = Files.walk(packDir.resolve(Behavior.STRUCTURES_DIR))) {
       structures
-          .filter(p -> MCExtension.MCSTRUCTURE.extensionEquals(p))
+          .filter(MCExtension.MCSTRUCTURE::extensionEquals)
           .collect(
               Collectors.collectingAndThen(
                   Collectors.toMap(Identifiers::getIdentifierFromPath, UnaryOperator.identity()),

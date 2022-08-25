@@ -46,7 +46,7 @@ public enum TemplateButton implements Button {
   private final Button button;
 
   TemplateButton(ButtonStyle style, String label) {
-    this(style, null, label); // cannnot call this.name() here
+    this(style, null, label); // cannot call this.name() here
   }
 
   TemplateButton(ButtonStyle style, String idOrURL, String label) {

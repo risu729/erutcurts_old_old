@@ -34,13 +34,13 @@ public final class MultiTypeMap<K> implements Map<K, Object> {
   }
 
   public static <K> MultiTypeMap<K> fromMap(Map<K, ?> map, Class<?>... types) {
-    MultiTypeMap<K> multiTypeMap = new MultiTypeMap<K>(types);
+    MultiTypeMap<K> multiTypeMap = new MultiTypeMap<>(types);
     multiTypeMap.putAll(map);
     return multiTypeMap;
   }
 
   public static <K> MultiTypeMap<K> fromMap(Map<K, ?> map, Collection<Class<?>> types) {
-    MultiTypeMap<K> multiTypeMap = new MultiTypeMap<K>(types);
+    MultiTypeMap<K> multiTypeMap = new MultiTypeMap<>(types);
     multiTypeMap.putAll(map);
     return multiTypeMap;
   }
@@ -87,7 +87,7 @@ public final class MultiTypeMap<K> implements Map<K, Object> {
 
   @Override
   public void putAll(Map<? extends K, ?> map) {
-    map.entrySet().forEach(e -> put(e.getKey(), e.getValue()));
+    map.forEach(this::put);
   }
 
   @Override
@@ -129,8 +129,7 @@ public final class MultiTypeMap<K> implements Map<K, Object> {
   @Override
   public Collection<Object> values() {
     return innerMap.values().stream()
-        .map(v -> v.value()) // cannot use method reference because it will be ambiguous
-        .collect(Collectors.toUnmodifiableList());
+        .map(v -> v.value()).toList();
   }
 
   @Override

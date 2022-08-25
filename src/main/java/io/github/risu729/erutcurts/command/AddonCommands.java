@@ -11,7 +11,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.google.common.base.Joiner;
-import com.google.common.base.Predicates;
 import io.github.risu729.erutcurts.TemplateButton;
 import io.github.risu729.erutcurts.structure.addon.StructureAddon;
 import java.awt.Color;
@@ -21,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Objects;
+import java.util.function.Predicate;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
@@ -34,7 +34,8 @@ public final class AddonCommands {
   public static void replyIndex(Message message, Collection<Path> packs) {
     checkNotNull(message);
     checkArgument(!packs.isEmpty());
-    checkArgument(packs.stream().allMatch(Predicates.and(Objects::nonNull, Files::isRegularFile)));
+    checkArgument(packs.stream().allMatch(
+        ((Predicate<Path>) Objects::nonNull).and(Files::isRegularFile)));
 
     var builder = new EmbedBuilder().setTitle("Index").setColor(Color.CYAN);
     for (var p : packs) {

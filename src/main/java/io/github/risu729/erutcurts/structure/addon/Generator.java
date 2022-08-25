@@ -48,13 +48,10 @@ final class Generator {
     Files.copy(structureAddon.getPackIcon(), behaviorDir.resolve(Pack.PACK_ICON_FILE));
     structureAddon
         .getStructures()
-        .entrySet()
-        .forEach(
-            e ->
-                QuietFileUtil.copy(
-                    e.getValue(),
-                    structuresDir.resolve(
-                        Identifiers.toPath(e.getKey(), isDefaultNamespaceExplicit))));
+        .forEach((key, value) -> QuietFileUtil.copy(
+            value,
+            structuresDir.resolve(
+                Identifiers.toPath(key, isDefaultNamespaceExplicit))));
     return behaviorDir;
   }
 

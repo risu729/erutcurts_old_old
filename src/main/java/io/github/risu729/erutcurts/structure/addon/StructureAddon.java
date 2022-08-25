@@ -54,14 +54,14 @@ public final class StructureAddon implements AutoCloseable {
 
   private static final Pattern DIRECTORY_NAME_REGEX =
       Pattern.compile(
-          "^(?!^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$)([^\\.<>:\"/\\\\\\|\\?\\*\\x00-\\x20\\x7f][^\\.<>:\"/\\\\\\|\\?\\*\\x00-\\x1f\\x7f]{0,253}[^\\.<>:\"/\\\\\\|\\?\\*\\x00-\\x20\\x7f]|[^\\.<>:\"/\\\\\\|\\?\\*\\x00-\\x20\\x7f])$",
+          "^(?!^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$)([^.<>:\"/\\\\|?*\\x00-\\x20\\x7f][^.<>:\"/\\\\|?*\\x00-\\x1f\\x7f]{0,253}[^.<>:\"/\\\\|?*\\x00-\\x20\\x7f]|[^.<>:\"/\\\\|?*\\x00-\\x20\\x7f])$",
           Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
   private final String packName;
   private final Manifest manifest;
   private final Path packIcon;
   // key: identifier, value: structure file copied in tempDir
-  private final SortedMap<String, Path> structures; // necessarry at least 1
+  private final SortedMap<String, Path> structures; // necessary at least 1
   private final Path tempDir;
 
   public static StructureAddon of(Path... structures) {
@@ -132,7 +132,7 @@ public final class StructureAddon implements AutoCloseable {
     private Manifest manifest;
     private Path packIcon;
     // key: identifier, value: fileDestination (doesn't copy to tempDir until build)
-    private Map<String, Path> structures = new HashMap<>(); // necessarry at least 1
+    private final Map<String, Path> structures = new HashMap<>(); // necessary at least 1
 
     public Builder() {}
 
@@ -275,7 +275,7 @@ public final class StructureAddon implements AutoCloseable {
 
     public Builder addStructures(Map<String, Path> structures) {
       checkNotNull(structures);
-      structures.entrySet().forEach(e -> this.addStructures(e.getKey(), e.getValue()));
+      structures.forEach(this::addStructures);
       return this;
     }
 
@@ -352,10 +352,12 @@ public final class StructureAddon implements AutoCloseable {
                       .name(name)
                       .description(
                           String.format(
-                              "§lIncluded Structures§r\n"
-                                  + "%s\n"
-                                  + "§o*Default namespace, %s, is ommited.§r\n\n"
-                                  + "by Erutcurts",
+                              """
+                                  §lIncluded Structures§r
+                                  %s
+                                  §o*Default namespace, %s, is omitted.§r
+
+                                  by Erutcurts""",
                               String.join(", ", this.structures.keySet()),
                               Identifiers.DEFAULT_NAMESPACE + Identifiers.DELIMITERS[0]))
                       .build())

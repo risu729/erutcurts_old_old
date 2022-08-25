@@ -13,12 +13,12 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.google.common.base.CharMatcher;
 import com.google.common.base.Joiner;
-import com.google.common.base.Predicates;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableList;
 import com.google.common.io.MoreFiles;
 import com.google.common.primitives.Chars;
 import io.github.risu729.erutcurts.structure.MCExtension;
+import io.github.risu729.erutcurts.structure.addon.DirectoryConfig.Behavior;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -26,6 +26,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -49,11 +50,11 @@ final class Identifiers {
     checkArgument(Files.isRegularFile(path) && MCExtension.MCSTRUCTURE.extensionEquals(path));
 
     List<Path> elements = ImmutableList.copyOf(path.iterator());
-    int structuresDirIndex = elements.indexOf(DirectoryConfig.Behavior.STRUCTURES_DIR);
+    int structuresDirIndex = elements.indexOf(Behavior.STRUCTURES_DIR);
     checkArgument(
         structuresDirIndex != -1,
         "structure file must be in %s directory: %s",
-        DirectoryConfig.Behavior.STRUCTURES_DIR,
+        Behavior.STRUCTURES_DIR,
         path);
     checkElementIndex(structuresDirIndex + 1, elements.size());
     return elements.subList(structuresDirIndex + 1, elements.size() - 1).stream()
@@ -62,7 +63,7 @@ final class Identifiers {
   }
 
   public static String toIdentifier(Path structure) {
-    return toIdentifier(Collections.<String>emptyList(), structure);
+    return toIdentifier(Collections.emptyList(), structure);
   }
 
   public static String toIdentifier(String namespace, Path structure) {
@@ -89,13 +90,10 @@ final class Identifiers {
     checkArgument(
         elements.stream()
             .noneMatch(
-                Predicates.or(
-                    Objects::isNull,
-                    String::isEmpty,
-                    s ->
-                        Chars.asList(DELIMITERS).stream()
-                            .map(String::valueOf)
-                            .anyMatch(s::contains))));
+                ((Predicate<String>) Objects::isNull).or(String::isEmpty).or(s ->
+                    Chars.asList(DELIMITERS).stream()
+                        .map(String::valueOf)
+                        .anyMatch(s::contains))));
 
     elements = new ArrayList<>(elements);
     String namespace = elements.size() == 1 ? DEFAULT_NAMESPACE : elements.remove(0);

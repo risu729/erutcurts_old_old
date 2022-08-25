@@ -10,7 +10,6 @@ package io.github.risu729.erutcurts;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import com.google.common.base.Predicates;
 import io.github.risu729.erutcurts.util.RandomID;
 import java.awt.Color;
 import java.io.IOException;
@@ -34,7 +33,9 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.Message.Attachment;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import net.dv8tion.jda.api.entities.MessageEmbed.Footer;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.requests.restaction.MessageCreateAction;
 import net.dv8tion.jda.api.utils.FileProxy;
@@ -50,7 +51,7 @@ public final class Attachments {
   }
 
   public static List<Path> downloadAll(Collection<Message> messages, Path directory) {
-    return downloadAll(messages, directory, Predicates.alwaysTrue());
+    return downloadAll(messages, directory, attachment -> true);
   }
 
   public static List<Path> downloadAll(Message message, Path directory, String... extensions) {
@@ -74,7 +75,7 @@ public final class Attachments {
   }
 
   private static List<Path> downloadAll(
-      Collection<Message> messages, Path directory, Predicate<Message.Attachment> filter) {
+      Collection<Message> messages, Path directory, Predicate<Attachment> filter) {
     checkNotNull(messages);
     checkNotNull(filter);
 
@@ -87,11 +88,11 @@ public final class Attachments {
         .collect(Collectors.collectingAndThen(Collectors.toList(), l -> download(l, directory)));
   }
 
-  public static Path download(Message.Attachment attachment, Path directory) {
+  public static Path download(Attachment attachment, Path directory) {
     return download(List.of(attachment), directory).get(0);
   }
 
-  public static List<Path> download(Collection<Message.Attachment> attachments, Path directory) {
+  public static List<Path> download(Collection<Attachment> attachments, Path directory) {
     checkNotNull(attachments);
     checkNotNull(directory);
     checkArgument(Files.isDirectory(directory));
@@ -119,7 +120,8 @@ public final class Attachments {
       Message message, List<Path> files, ActionRow... actionRows) {
     checkNotNull(message);
     checkArgument(!files.isEmpty());
-    checkArgument(files.stream().allMatch(Predicates.and(Objects::nonNull, Files::isRegularFile)));
+    checkArgument(files.stream().allMatch(
+        ((Predicate<Path>) Objects::nonNull).and(Files::isRegularFile)));
     checkArgument(actionRows.length >= 0);
     checkArgument(Arrays.stream(actionRows).allMatch(Objects::nonNull));
 
@@ -175,7 +177,7 @@ public final class Attachments {
       if (messageAmount == 1) { // clear count embed if message amount is only 1
         messageCreateAction.setEmbeds(Collections.emptyList());
       }
-      if (i == messageAmount - 1) { // add actionrows to final message
+      if (i == messageAmount - 1) { // add action rows to final message
         messageCreateAction.setComponents(actionRows);
       }
       files.subList(fromIndex, untilIndex).stream()
@@ -194,7 +196,7 @@ public final class Attachments {
       return List.of(message);
     }
     Optional<String> id = getIDFromMessage(message);
-    if (id.isEmpty()) { // if message dosen't have id, which means it is not separated
+    if (id.isEmpty()) { // if message doesn't have id, which means it is not separated
       return List.of(message);
     }
     return Stream.iterate(
@@ -213,7 +215,7 @@ public final class Attachments {
         message.getEmbeds().stream()
             .map(MessageEmbed::getFooter)
             .filter(Objects::nonNull)
-            .map(MessageEmbed.Footer::getText)
+            .map(Footer::getText)
             .filter(Objects::nonNull)
             .map(idPattern::matcher)
             .flatMap(Matcher::results)

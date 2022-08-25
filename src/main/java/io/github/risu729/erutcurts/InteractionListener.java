@@ -171,7 +171,7 @@ final class InteractionListener extends ListenerAdapter {
               TimeUnit.MINUTES);
         }
 
-        default -> throw new UnsupportedOperationException("Unsuppported Command: " + command);
+        default -> throw new UnsupportedOperationException("Unsupported Command: " + command);
       }
     } catch (RuntimeException | Error e) {
       UtilCommands.replyError(event.getMessage(), e);
@@ -235,7 +235,7 @@ final class InteractionListener extends ListenerAdapter {
 
         case DETAIL_ERROR -> UtilCommands.replyStackTrace(message);
 
-        default -> throw new UnsupportedOperationException("Unsuppported Button: " + button);
+        default -> throw new UnsupportedOperationException("Unsupported Button: " + button);
       }
     } catch (RuntimeException | Error e) {
       UtilCommands.replyError(event.getMessage(), e);

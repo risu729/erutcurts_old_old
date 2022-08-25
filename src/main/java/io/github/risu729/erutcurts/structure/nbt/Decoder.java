@@ -89,7 +89,7 @@ final class Decoder {
                                                   ? b != 0
                                                   : e.getValue(),
                                           (v1, v2) -> v1,
-                                          () -> new MultiTypeMap<String>(Block.STATES_TYPES)));
+                                          () -> new MultiTypeMap<>(Block.STATES_TYPES)));
                       int versionInt = (int) m.get("version");
                       int[] version;
                       if (memoizedVersion.containsKey(versionInt)) {
@@ -112,7 +112,7 @@ final class Decoder {
     final Map<Coordinate, Layer> blockIndices = new HashMap<>();
     List<Coordinate> coordinates = size.coordinates();
 
-    // memoizes if both blocks don't have blockPositionData
+    // memoize if both blocks don't have blockPositionData
     Table<Integer, Integer, Layer> memoizedLayer = HashBasedTable.create();
 
     for (int i = 0, volume = size.volume(); i < volume; i++) {
