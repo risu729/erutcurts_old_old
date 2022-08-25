@@ -120,8 +120,8 @@ public final class Attachments {
       Message message, List<Path> files, ActionRow... actionRows) {
     checkNotNull(message);
     checkArgument(!files.isEmpty());
-    checkArgument(files.stream().allMatch(
-        ((Predicate<Path>) Objects::nonNull).and(Files::isRegularFile)));
+    checkArgument(
+        files.stream().allMatch(((Predicate<Path>) Objects::nonNull).and(Files::isRegularFile)));
     checkArgument(actionRows.length >= 0);
     checkArgument(Arrays.stream(actionRows).allMatch(Objects::nonNull));
 

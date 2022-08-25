@@ -90,10 +90,13 @@ final class Identifiers {
     checkArgument(
         elements.stream()
             .noneMatch(
-                ((Predicate<String>) Objects::isNull).or(String::isEmpty).or(s ->
-                    Chars.asList(DELIMITERS).stream()
-                        .map(String::valueOf)
-                        .anyMatch(s::contains))));
+                ((Predicate<String>) Objects::isNull)
+                    .or(String::isEmpty)
+                    .or(
+                        s ->
+                            Chars.asList(DELIMITERS).stream()
+                                .map(String::valueOf)
+                                .anyMatch(s::contains))));
 
     elements = new ArrayList<>(elements);
     String namespace = elements.size() == 1 ? DEFAULT_NAMESPACE : elements.remove(0);

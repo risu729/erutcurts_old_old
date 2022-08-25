@@ -39,7 +39,8 @@ public final class BehaviorCommands {
     checkNotNull(message);
     checkArgument(!structures.isEmpty());
     checkArgument(
-        structures.stream().allMatch(((Predicate<Path>) Objects::nonNull).and(Files::isRegularFile)));
+        structures.stream()
+            .allMatch(((Predicate<Path>) Objects::nonNull).and(Files::isRegularFile)));
 
     Path tempDir = QuietFileUtil.createTempDir();
     Path packPath;
@@ -58,8 +59,8 @@ public final class BehaviorCommands {
   public static List<Message> replySingleFromBehaviors(Message message, Collection<Path> packs) {
     checkNotNull(message);
     checkArgument(!packs.isEmpty());
-    checkArgument(packs.stream().allMatch(
-        ((Predicate<Path>) Objects::nonNull).and(Files::isRegularFile)));
+    checkArgument(
+        packs.stream().allMatch(((Predicate<Path>) Objects::nonNull).and(Files::isRegularFile)));
 
     List<StructureAddon> list = new LinkedList<>();
     try {
@@ -87,7 +88,8 @@ public final class BehaviorCommands {
     checkNotNull(message);
     checkArgument(!structures.isEmpty());
     checkArgument(
-        structures.stream().allMatch(((Predicate<Path>) Objects::nonNull).and(Files::isRegularFile)));
+        structures.stream()
+            .allMatch(((Predicate<Path>) Objects::nonNull).and(Files::isRegularFile)));
 
     Path tempDir = QuietFileUtil.createTempDir();
     List<Path> packPaths = new LinkedList<>();
