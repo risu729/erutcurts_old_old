@@ -34,8 +34,8 @@ public final class AddonCommands {
   public static void replyIndex(Message message, Collection<Path> packs) {
     checkNotNull(message);
     checkArgument(!packs.isEmpty());
-    checkArgument(packs.stream().allMatch(
-        ((Predicate<Path>) Objects::nonNull).and(Files::isRegularFile)));
+    checkArgument(
+        packs.stream().allMatch(((Predicate<Path>) Objects::nonNull).and(Files::isRegularFile)));
 
     var builder = new EmbedBuilder().setTitle("Index").setColor(Color.CYAN);
     for (var p : packs) {

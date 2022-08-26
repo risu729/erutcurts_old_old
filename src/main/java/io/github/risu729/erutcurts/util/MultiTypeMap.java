@@ -128,8 +128,7 @@ public final class MultiTypeMap<K> implements Map<K, Object> {
 
   @Override
   public Collection<Object> values() {
-    return innerMap.values().stream()
-        .map(v -> v.value()).toList();
+    return innerMap.values().stream().map(v -> v.value()).toList();
   }
 
   @Override
