@@ -24,7 +24,6 @@ import java.util.Properties;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
-import javax.security.auth.login.LoginException;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.entities.Activity;
@@ -84,7 +83,7 @@ public final class Erutcurts {
                   false) // disable shutdown hook of jda to define the order of hooks
               .build()
               .awaitReady();
-    } catch (LoginException | InterruptedException e) {
+    } catch (InterruptedException e) {
       throw new RuntimeException(e);
     }
 
