@@ -184,6 +184,7 @@ public final class Attachments {
           .map(FileUpload::fromData)
           .collect(
               Collectors.collectingAndThen(Collectors.toList(), messageCreateAction::setFiles));
+      sentMessages.add(messageCreateAction.complete());
     }
     return sentMessages;
   }
