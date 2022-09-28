@@ -38,7 +38,6 @@ import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.entities.MessageEmbed.Footer;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.requests.restaction.MessageCreateAction;
-import net.dv8tion.jda.api.utils.FileProxy;
 import net.dv8tion.jda.api.utils.FileUpload;
 
 public final class Attachments {
@@ -101,9 +100,7 @@ public final class Attachments {
         .map(
             a -> {
               try {
-                return a.getProxy()
-                    .downloadToPath(directory.resolve(a.getFileName()))
-                    .get();
+                return a.getProxy().downloadToPath(directory.resolve(a.getFileName())).get();
               } catch (ExecutionException | InterruptedException e) {
                 throw new RuntimeException(e);
               }
