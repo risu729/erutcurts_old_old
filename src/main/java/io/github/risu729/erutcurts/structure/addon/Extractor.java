@@ -12,7 +12,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static io.github.risu729.erutcurts.structure.addon.DirectoryConfig.Behavior;
 import static io.github.risu729.erutcurts.structure.addon.DirectoryConfig.Pack;
 
-import com.google.common.collect.MoreCollectors;
 import io.github.risu729.erutcurts.structure.MCExtension;
 import io.github.risu729.erutcurts.util.QuietFileUtil;
 import java.io.IOException;
