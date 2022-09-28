@@ -101,7 +101,7 @@ public final class Attachments {
         .map(
             a -> {
               try {
-                return new FileProxy(a.getUrl())
+                return a.getProxy()
                     .downloadToPath(directory.resolve(a.getFileName()))
                     .get();
               } catch (ExecutionException | InterruptedException e) {
