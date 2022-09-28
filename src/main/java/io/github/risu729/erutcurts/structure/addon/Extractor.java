@@ -37,7 +37,7 @@ final class Extractor {
     try (Stream<Path> stream =
         Files.find(
             tempDir, Integer.MAX_VALUE, (p, attr) -> !p.equals(tempDir) && Files.isDirectory(p))) {
-      packDir = stream.collect(MoreCollectors.onlyElement());
+      packDir = stream.findFirst().orElseThrow();
     }
 
     var builder = new StructureAddon.Builder();
