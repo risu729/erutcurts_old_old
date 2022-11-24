@@ -59,7 +59,7 @@ final class Identifiers {
         DirectoryConfig.Behavior.STRUCTURES_DIR,
         path);
     checkElementIndex(structuresDirIndex + 1, elements.size());
-    return elements.subList(structuresDirIndex + 1, elements.size() - 1).stream()
+    return elements.subList(structuresDirIndex + 1, elements.size()).stream()
         .map(MoreFiles::getNameWithoutExtension)
         .collect(Collectors.collectingAndThen(Collectors.toList(), Identifiers::toIdentifier));
   }
