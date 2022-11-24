@@ -8,6 +8,7 @@
 package io.github.risu729.erutcurtsold.util;
 
 import com.google.common.io.MoreFiles;
+import com.google.common.io.RecursiveDeleteOption;
 import io.github.risu729.erutcurtsold.Erutcurts;
 
 import java.io.IOException;
@@ -83,7 +84,7 @@ public final class QuietFileUtil { // might be deleted
   public static void delete(Path path) {
     checkNotNull(path);
     try {
-      MoreFiles.deleteRecursively(path);
+      MoreFiles.deleteRecursively(path, RecursiveDeleteOption.ALLOW_INSECURE);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
