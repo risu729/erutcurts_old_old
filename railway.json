@@ -4,11 +4,12 @@
     "builder": "NIXPACKS",
     "watchPatterns": [
       "src/main/**",
-      "pom.xml"
+      "pom.xml",
+      "railway.json"
     ]
   },
   "deploy": {
-    "startCommand": "sh target/bin/utilities_bot",
+    "startCommand": "sh target/bin/erutcurts",
     "restartPolicyType": "ALWAYS"
   }
 }
