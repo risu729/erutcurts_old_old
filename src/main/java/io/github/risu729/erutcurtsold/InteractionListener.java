@@ -24,6 +24,8 @@ import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionE
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.utils.TimeUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -43,6 +45,8 @@ import java.util.stream.Stream;
 import static com.google.common.base.Preconditions.checkState;
 
 final class InteractionListener extends ListenerAdapter {
+
+  private static final Logger LOGGER = LoggerFactory.getLogger(InteractionListener.class);
 
   private static final Duration WAIT_CACHE_DELETION = Duration.ofHours(1);
 
@@ -77,6 +81,8 @@ final class InteractionListener extends ListenerAdapter {
         throw new UnsupportedOperationException(
             "This command is only available for admin: " + command);
       }
+
+      LOGGER.info("Received command: {}", command);
 
       switch (command) {
         case DEBUG -> {
