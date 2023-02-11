@@ -82,6 +82,8 @@ final class InteractionListener extends ListenerAdapter {
             "This command is only available for admin: " + command);
       }
 
+      LOGGER.info("Received command: {}", command);
+
       switch (command) {
         case DEBUG -> {
           AdminCommands.sendDebugLog(channel, this);
